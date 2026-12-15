@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardSeenEvent",
+  "description": "The opponent revealed a card. Emitted by every input adapter (arena, mtgo, manual).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "source", "gameId", "cardName", "at"],
+  "properties": {
+    "type": { "const": "card_seen" },
+    "source": { "enum": ["arena", "mtgo", "manual"] },
+    "gameId": { "type": "string", "minLength": 1 },
+    "cardName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical English name (front face for double-faced cards)."
+    },
+    "zone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "battlefield, graveyard, stack, exile, revealed..."
+    },
+    "turn": { "type": "integer", "minimum": 0 },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with a time zone."
+    }
+  }
+}

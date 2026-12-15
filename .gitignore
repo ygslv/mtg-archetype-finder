@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Local data: raw decklist dumps and caches are never committed
+.cache/
+data-cache/
+
+# Editor / Claude local settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json

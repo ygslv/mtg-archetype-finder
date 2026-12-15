@@ -1,0 +1,125 @@
+# MTG Archetype Scout
+
+Open-source tool that guesses the **opponent's deck archetype** in Magic: The Gathering
+from the cards they have revealed so far, and shows a **% likelihood per archetype**
+plus "cards to expect next". Works with **MTG Arena**, **MTGO** and **manual input**
+(also usable for paper games).
+
+The working name "MTG Archetype Scout" is a placeholder: rename freely.
+
+## Owner context
+
+- Owner: Yurii, a software engineer (Salesforce background, comfortable with JS/TS).
+  Conversations with the owner are usually in Ukrainian; code, comments, commits and docs are in English.
+- First target format: **Pauper** (the owner plays it on MTGO). Then Modern/Pioneer/Standard.
+- Hobby open-source project: prefer simple, readable solutions over clever ones.
+
+## Architecture
+
+One shared core, many input adapters. Every adapter emits the same event:
+
+```ts
+type CardSeenEvent = {
+  type: "card_seen";
+  source: "arena" | "mtgo" | "manual";
+  gameId: string;
+  cardName: string; // canonical English name (front face for DFCs)
+  zone?: string; // battlefield, graveyard, stack, exile, revealed...
+  turn?: number;
+  at: string; // ISO timestamp
+};
+```
+
+Monorepo (pnpm workspaces):
+
+```
+packages/core        # types, card name normalisation, classifier (pure TS, no I/O)
+packages/data        # scripts: fetch decklists -> label archetypes -> build meta/<format>.json
+apps/web             # manual-input UI (Vite + React); runs the classifier in the browser
+apps/arena-agent     # Node CLI: tails Arena Player.log -> CardSeenEvent -> local WebSocket
+apps/mtgo-agent      # LATER: C# companion using MTGOSDK (Windows only) -> same WebSocket
+docs/                # PLAN.md, decisions (docs/adr/*.md)
+```
+
+The web app must work fully offline/static (GitHub Pages) with manual input.
+Agents are optional add-ons that push events to the web app over `ws://localhost:<port>`.
+
+## Data sources
+
+- **Decklists:** `Badaro/MTGODecklistCache` (GitHub) — JSON of tournaments from MTGO, Melee,
+  Manatraders, Topdeck. Use a pinned git checkout or downloaded snapshot; never commit raw dumps.
+- **Archetype labels:** `Badaro/MTGOArchetypeParser` (C#, rules engine) + `Badaro/MTGOFormatData`
+  (per-format rules). Investigate the rule format first; options are (a) run the parser as a
+  build step, or (b) port the matcher to TS. Record the decision in `docs/adr/`.
+- **Card data:** Scryfall bulk data (`default_cards`) for canonical names, colors, and `arena_id`
+  (needed to map Arena grpIds to names). Respect Scryfall's API guidelines (bulk files, not
+  per-card spam; set a User-Agent).
+- Do NOT scrape sites whose terms forbid it (MTGGoldfish, etc.). Ask the owner before adding any new source.
+
+Build output per format, e.g. `meta/pauper.json`:
+
+```jsonc
+{
+  "format": "pauper",
+  "window": { "from": "2026-11-15", "to": "2026-12-15" },
+  "archetypes": [
+    {
+      "name": "Mono Red Madness",
+      "decks": 143, // lists in the window
+      "metaShare": 0.071,
+      "cards": { "Kiln Fiend": { "presence": 0.97, "avgCopies": 3.9 } },
+    },
+  ],
+}
+```
+
+## Classifier (v1: naive Bayes)
+
+```
+score(A) = log P(A) + Σ_{c in seen} log P(c | A)
+P(A)     = metaShare(A), floored so rare archetypes are never 0
+P(c | A) = (decksWithCard + α) / (decks + 2α)   // Laplace, α ≈ 1
+```
+
+- Use each distinct seen card once (not per copy) in v1.
+- Softmax the scores -> percentages. Show the top 3 + "Other".
+- Explain every result: list the cards that moved the probability most (log-likelihood ratio).
+- "Cards to expect": highest-presence cards of the top archetypes that were not seen yet.
+- Later ideas (not v1): kNN over individual lists, sideboard-aware games 2–3, recency weighting.
+
+## Inputs — key facts
+
+- **Arena:** `Player.log` (Windows `%USERPROFILE%\AppData\LocalLow\Wizards Of The Coast\MTGA\`,
+  macOS `~/Library/Logs/Wizards Of The Coast/MTGA/`). Requires "Detailed Logs (Plugin Support)".
+  Opponent cards come from GRE `GameStateMessage` game objects owned by the opponent's seat that
+  become visible. Map `grpId` -> name via Scryfall `arena_id`.
+  Test fixtures: use sanitised logs (e.g. `manasight/manasight-corpus`), never the owner's raw log
+  (it contains tokens/account IDs).
+- **MTGO:** no live text log. Live data via `videre-project/MTGOSDK` (.NET). Post-game
+  `Match_GameLog_*.dat` files exist (see `BigPeet/mtgo_utils`). Phase 4, not before.
+
+## Conventions
+
+- TypeScript strict, ESM, Node 22 LTS, pnpm. Vitest for tests. ESLint + Prettier.
+- `packages/core` stays pure (no fs/network) so it runs in browser and Node.
+- Every classifier change must keep the evaluation script passing (see PLAN.md, Phase 1).
+- Small commits, Conventional Commits (`feat:`, `fix:`, `chore:`...).
+- License: MIT (do not copy code from AGPL projects such as MTGA-Tapps).
+
+## Commands
+
+(fill in as they are created)
+
+```
+pnpm install
+pnpm -r test
+pnpm --filter data build:meta -- --format pauper
+pnpm --filter web dev
+pnpm --filter arena-agent start -- --log <path>
+```
+
+## Working with the owner
+
+- Follow `docs/PLAN.md` phase by phase. Start each phase in plan mode and confirm before coding.
+- When a decision has real trade-offs, write a short ADR in `docs/adr/` and ask.
+- Check the ToS of Arena/MTGO before adding anything that shows info during a live game.
