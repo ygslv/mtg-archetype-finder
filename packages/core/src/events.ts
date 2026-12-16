@@ -1,9 +1,10 @@
 /**
- * Events emitted by every input adapter (Arena agent, MTGO agent, manual input).
+ * Events emitted by every input adapter (Arena agent, MTGO agent, manual input), and the
+ * messages an agent sends to the web app over its local WebSocket (docs/adr/0006).
  *
- * Keep this file in sync with `schema/card-seen-event.schema.json`: the JSON Schema is the
- * contract for agents written in other languages (e.g. the C# MTGO agent). The tests check
- * that the schema and `isCardSeenEvent` agree.
+ * Keep this file in sync with `schema/*.schema.json`: the JSON Schemas are the contract for
+ * agents written in other languages (e.g. the C# MTGO agent). The tests check that the schemas
+ * and the guards here agree.
  */
 
 export const CARD_EVENT_SOURCES = ["arena", "mtgo", "manual"] as const;
@@ -62,4 +63,54 @@ export function isCardSeenEvent(value: unknown): value is CardSeenEvent {
     (!("turn" in event) || (Number.isInteger(event["turn"]) && (event["turn"] as number) >= 0)) &&
     isDateTime(event["at"])
   );
+}
+
+export const AGENT_NAMES = ["arena", "mtgo"] as const;
+
+export type AgentName = (typeof AGENT_NAMES)[number];
+
+/** First message on every connection. */
+export type HelloMessage = { type: "hello"; agent: AgentName; version: string };
+
+/**
+ * A match started or ended. `gameId` identifies the whole match (all games of a Bo3), so cards
+ * seen in game 1 still count in games 2 and 3.
+ */
+export type MatchEvent = {
+  type: "match_started" | "match_ended";
+  source: CardEventSource;
+  gameId: string;
+  at: string;
+};
+
+/** Everything an agent sends to the web app. */
+export type AgentMessage = HelloMessage | MatchEvent | CardSeenEvent;
+
+function hasOnlyKeys(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return Object.keys(value).every((key) => keys.includes(key));
+}
+
+export function isHelloMessage(value: unknown): value is HelloMessage {
+  return (
+    hasOnlyKeys(value, ["type", "agent", "version"]) &&
+    value["type"] === "hello" &&
+    (AGENT_NAMES as readonly unknown[]).includes(value["agent"]) &&
+    isNonEmptyString(value["version"])
+  );
+}
+
+export function isMatchEvent(value: unknown): value is MatchEvent {
+  return (
+    hasOnlyKeys(value, ["type", "source", "gameId", "at"]) &&
+    (value["type"] === "match_started" || value["type"] === "match_ended") &&
+    (CARD_EVENT_SOURCES as readonly unknown[]).includes(value["source"]) &&
+    isNonEmptyString(value["gameId"]) &&
+    isDateTime(value["at"])
+  );
+}
+
+/** Runtime check for anything arriving from an agent. */
+export function isAgentMessage(value: unknown): value is AgentMessage {
+  return isHelloMessage(value) || isMatchEvent(value) || isCardSeenEvent(value);
 }

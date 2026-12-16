@@ -1,8 +1,18 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import { describe, expect, it } from "vitest";
+import agentSchema from "../schema/agent-message.schema.json" with { type: "json" };
 import schema from "../schema/card-seen-event.schema.json" with { type: "json" };
-import { CARD_EVENT_SOURCES, isCardSeenEvent, type CardSeenEvent } from "../src/index.js";
+import {
+  CARD_EVENT_SOURCES,
+  isAgentMessage,
+  isCardSeenEvent,
+  isHelloMessage,
+  isMatchEvent,
+  type CardSeenEvent,
+  type HelloMessage,
+  type MatchEvent,
+} from "../src/index.js";
 
 // ajv-formats is CommonJS; under NodeNext its default export arrives wrapped.
 const addFormats = addFormatsModule as unknown as typeof addFormatsModule.default;
@@ -70,5 +80,54 @@ describe("CardSeenEvent", () => {
 
   it("lists the same properties in the schema and in TS", () => {
     expect(Object.keys(schema.properties).sort()).toEqual(Object.keys(full).sort());
+  });
+});
+
+const validateAgentMessage = (() => {
+  const agentAjv = new Ajv2020({ strict: true, allErrors: true });
+  addFormats(agentAjv);
+  agentAjv.addSchema(schema);
+  return agentAjv.compile(agentSchema);
+})();
+
+describe("AgentMessage", () => {
+  const hello: HelloMessage = { type: "hello", agent: "arena", version: "0.1.0" };
+  const started: MatchEvent = {
+    type: "match_started",
+    source: "arena",
+    gameId: "e37462bf",
+    at: "2026-12-16T20:15:00Z",
+  };
+
+  it.each([
+    ["hello", hello],
+    ["match_started", started],
+    ["match_ended", { ...started, type: "match_ended" }],
+    ["card_seen", full],
+  ])("accepts %s", (_name, message) => {
+    expect(validateAgentMessage(message), JSON.stringify(validateAgentMessage.errors)).toBe(true);
+    expect(isAgentMessage(message)).toBe(true);
+  });
+
+  it("tells the message kinds apart", () => {
+    expect(isHelloMessage(hello) && !isMatchEvent(hello) && !isCardSeenEvent(hello)).toBe(true);
+    expect(isMatchEvent(started) && !isHelloMessage(started)).toBe(true);
+  });
+
+  it.each(
+    Object.entries({
+      "unknown agent": { ...hello, agent: "paper" },
+      "empty version": { ...hello, version: "" },
+      "extra hello field": { ...hello, user: "me" },
+      "unknown match type": { ...started, type: "match_paused" },
+      "match without gameId": { ...started, gameId: undefined },
+      "match with bad time": { ...started, at: "now" },
+      "card_seen without card": { ...minimal, cardName: undefined },
+      "something else": { type: "ping" },
+    }),
+  )("rejects: %s", (_name, value) => {
+    const payload = wire(value);
+    expect(validateAgentMessage(payload)).toBe(false);
+    expect(isAgentMessage(payload)).toBe(false);
   });
 });

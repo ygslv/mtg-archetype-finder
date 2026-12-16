@@ -1,5 +1,19 @@
-export { CARD_EVENT_SOURCES, isCardSeenEvent } from "./events.js";
-export type { CardEventSource, CardSeenEvent } from "./events.js";
+export {
+  AGENT_NAMES,
+  CARD_EVENT_SOURCES,
+  isAgentMessage,
+  isCardSeenEvent,
+  isHelloMessage,
+  isMatchEvent,
+} from "./events.js";
+export type {
+  AgentMessage,
+  AgentName,
+  CardEventSource,
+  CardSeenEvent,
+  HelloMessage,
+  MatchEvent,
+} from "./events.js";
 
 export { cardLookupKey, createCardIndex, normalizeCardName } from "./cards.js";
 export type { CardIndex } from "./cards.js";

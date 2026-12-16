@@ -7,7 +7,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./card-seen-event.schema.json": "./schema/card-seen-event.schema.json"
+    "./card-seen-event.schema.json": "./schema/card-seen-event.schema.json",
+    "./agent-message.schema.json": "./schema/agent-message.schema.json"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

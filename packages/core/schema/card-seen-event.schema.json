@@ -1,14 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scout:card-seen-event",
   "title": "CardSeenEvent",
   "description": "The opponent revealed a card. Emitted by every input adapter (arena, mtgo, manual).",
   "type": "object",
   "additionalProperties": false,
   "required": ["type", "source", "gameId", "cardName", "at"],
   "properties": {
-    "type": { "const": "card_seen" },
-    "source": { "enum": ["arena", "mtgo", "manual"] },
-    "gameId": { "type": "string", "minLength": 1 },
+    "type": {
+      "const": "card_seen"
+    },
+    "source": {
+      "enum": ["arena", "mtgo", "manual"]
+    },
+    "gameId": {
+      "type": "string",
+      "minLength": 1
+    },
     "cardName": {
       "type": "string",
       "minLength": 1,
@@ -19,7 +27,10 @@
       "minLength": 1,
       "description": "battlefield, graveyard, stack, exile, revealed..."
     },
-    "turn": { "type": "integer", "minimum": 0 },
+    "turn": {
+      "type": "integer",
+      "minimum": 0
+    },
     "at": {
       "type": "string",
       "format": "date-time",

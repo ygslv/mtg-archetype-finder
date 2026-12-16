@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scout:agent-message",
+  "title": "AgentMessage",
+  "description": "A message from an agent (Arena, MTGO) to the web app over ws://127.0.0.1:<port>. See docs/adr/0006-agent-protocol.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/hello"
+    },
+    {
+      "$ref": "#/$defs/match"
+    },
+    {
+      "$ref": "urn:scout:card-seen-event"
+    }
+  ],
+  "$defs": {
+    "hello": {
+      "description": "First message on every connection.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "agent", "version"],
+      "properties": {
+        "type": {
+          "const": "hello"
+        },
+        "agent": {
+          "enum": ["arena", "mtgo"]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "match": {
+      "description": "A match started or ended. gameId covers all games of the match (Bo3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source", "gameId", "at"],
+      "properties": {
+        "type": {
+          "enum": ["match_started", "match_ended"]
+        },
+        "source": {
+          "enum": ["arena", "mtgo", "manual"]
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 3339 timestamp with a time zone."
+        }
+      }
+    }
+  }
+}
