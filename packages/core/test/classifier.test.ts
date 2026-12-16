@@ -78,8 +78,8 @@ describe("createClassifier", () => {
     classifier.posterior([]).forEach((p, i) => expect(p).toBeCloseTo(expected[i] ?? NaN, 12));
   });
 
-  it("applies Laplace-smoothed likelihoods", () => {
-    const L = (withCard: number, decks: number) => Math.log((withCard + 1) / (decks + 2));
+  it("applies smoothed likelihoods (default alpha 0.1)", () => {
+    const L = (withCard: number, decks: number) => Math.log((withCard + 0.1) / (decks + 0.2));
     const expected = expectedPosterior([
       Math.log(0.5) + L(40, 50) + L(0, 50),
       Math.log(0.3) + L(30, 30) + L(27, 30),

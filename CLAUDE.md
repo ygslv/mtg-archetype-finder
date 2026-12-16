@@ -81,7 +81,7 @@ Build output per format, e.g. `meta/pauper.json`:
 ```
 score(A) = log P(A) + Σ_{c in seen} log P(c | A)
 P(A)     = metaShare(A), floored so rare archetypes are never 0
-P(c | A) = (decksWithCard + α) / (decks + 2α)   // Laplace, α ≈ 1
+P(c | A) = (decksWithCard + α) / (decks + 2α)   // additive smoothing, α = 0.1 (ADR 0004)
 ```
 
 - Use each distinct seen card once (not per copy) in v1.

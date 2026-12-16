@@ -46,6 +46,8 @@ export type AccuracyRow = {
   cases: number;
   top1: number;
   top3: number;
+  /** Average probability given to the true archetype (calibration: compare with top1). */
+  meanTrue: number;
 };
 
 export type EvaluationOptions = {
@@ -80,7 +82,7 @@ export function evaluate(
   const rows: AccuracyRow[] = [];
 
   for (let k = 0; k <= maxK; k++) {
-    const row: AccuracyRow = { k, cases: 0, top1: 0, top3: 0 };
+    const row: AccuracyRow = { k, cases: 0, top1: 0, top3: 0, meanTrue: 0 };
     for (const deck of test) {
       const pool = spells(deck, catalog);
       if (pool.length < k) continue;
@@ -101,11 +103,17 @@ export function evaluate(
         // Rank = archetypes strictly more likely than the true one (ties count in our favour).
         const rank = posterior.filter((p) => p > truthProbability).length;
         row.cases++;
+        row.meanTrue += Math.max(truthProbability, 0);
         if (truth >= 0 && rank === 0) row.top1++;
         if (truth >= 0 && rank < 3) row.top3++;
       }
     }
-    rows.push({ ...row, top1: row.top1 / row.cases, top3: row.top3 / row.cases });
+    rows.push({
+      ...row,
+      top1: row.top1 / row.cases,
+      top3: row.top3 / row.cases,
+      meanTrue: row.meanTrue / row.cases,
+    });
   }
   return rows;
 }

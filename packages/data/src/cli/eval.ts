@@ -2,6 +2,7 @@
 //
 //   pnpm --filter @scout/data eval -- --format pauper [--days 30] [--to YYYY-MM-DD]
 //        [--seed 1] [--samples 5] [--test-share 0.2] [--max-k 8] [--min-top3 4=0.85,8=0.95]
+//        [--alpha 0.1]   (try other smoothing values without changing the default)
 //
 // --min-top3 makes the run fail when random-mode top-3 accuracy at k drops below the value:
 // every classifier change must keep it passing.
@@ -23,8 +24,10 @@ import { cliArgs, runCli } from "./args.js";
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 function table(rows: readonly AccuracyRow[]): string {
-  const lines = ["| k | cases | top-1 | top-3 |", "|--:|--:|--:|--:|"];
-  for (const r of rows) lines.push(`| ${r.k} | ${r.cases} | ${pct(r.top1)} | ${pct(r.top3)} |`);
+  const lines = ["| k | cases | top-1 | top-3 | avg P(true) |", "|--:|--:|--:|--:|--:|"];
+  for (const r of rows) {
+    lines.push(`| ${r.k} | ${r.cases} | ${pct(r.top1)} | ${pct(r.top3)} | ${pct(r.meanTrue)} |`);
+  }
   return lines.join("\n");
 }
 
@@ -50,10 +53,16 @@ runCli(async () => {
     "test-share": { type: "string", default: "0.2" },
     "max-k": { type: "string", default: "8" },
     "min-top3": { type: "string" },
+    alpha: { type: "string" },
   });
   const format = getFormat(values.format);
   const seed = Number(values.seed);
-  const options = { maxK: Number(values["max-k"]), samples: Number(values.samples), seed };
+  const options = {
+    maxK: Number(values["max-k"]),
+    samples: Number(values.samples),
+    seed,
+    ...(values.alpha ? { classifier: { alpha: Number(values.alpha) } } : {}),
+  };
 
   const prepared = await prepareDecks(format, {
     days: Number(values.days),
@@ -84,6 +93,8 @@ runCli(async () => {
     `- Split by event (seed ${seed}): ${train.length} training decks, ${test.length} test decks` +
       ` (${unseen} with an archetype absent from training, always counted as misses)`,
     `- k = number of distinct non-land cards revealed; k = 0 is the meta share alone`,
+    `- avg P(true) = average probability shown for the true archetype; close to top-1 means` +
+      ` the percentages can be trusted`,
     "",
     `## Random cards (${options.samples} samples per deck)`,
     "",

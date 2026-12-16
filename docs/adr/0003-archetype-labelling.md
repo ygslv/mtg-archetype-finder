@@ -41,7 +41,8 @@ On the window 2026-11-14 .. 2026-12-13 (1460 Pauper decks), 1457 decks get a lab
 
 The classifier evaluation (`pnpm --filter @scout/data eval`) fails when random-card top-3
 accuracy drops below 93% at k=2, 95% at k=4 or 96% at k=8. The baseline was 95.9%, 97.7% and
-98.9%; the margin absorbs normal changes as the data window moves.
+98.9% (α = 1; 96.2%, 98.5% and 99.3% after ADR 0004); the margin absorbs normal changes as
+the data window moves.
 
 ## Consequences
 

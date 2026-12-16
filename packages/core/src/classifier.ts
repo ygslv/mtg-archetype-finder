@@ -12,7 +12,10 @@ import type { FormatMeta } from "./meta.js";
  */
 
 export type ClassifierOptions = {
-  /** Laplace smoothing. Default 1. */
+  /**
+   * Additive smoothing. Default 0.1: α = 1 gave tiny archetypes (1-3 decks) too much
+   * probability and made the percentages far too low (see docs/eval/pauper.md).
+   */
   alpha?: number;
   /** Lowest prior, so rare archetypes never get 0. Default 0.002. */
   priorFloor?: number;
@@ -61,7 +64,7 @@ type Model = {
 };
 
 export function createClassifier(meta: FormatMeta, options: ClassifierOptions = {}): Classifier {
-  const { alpha = 1, priorFloor = 0.002, top = 3, expectCount = 8 } = options;
+  const { alpha = 0.1, priorFloor = 0.002, top = 3, expectCount = 8 } = options;
   const index = createCardIndex(meta);
 
   const models: Model[] = meta.archetypes.map((archetype) => {
