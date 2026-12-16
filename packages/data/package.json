@@ -6,10 +6,14 @@
   "description": "Build scripts: fetch decklists, label archetypes, write meta/<format>.json.",
   "license": "MIT",
   "scripts": {
+    "sync": "tsx src/cli/sync.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@scout/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }
