@@ -54,8 +54,8 @@ Agents are optional add-ons that push events to the web app over `ws://localhost
   `Badaro/MTGOArchetypeParser` in `packages/data/src/archetypes/` (ADR 0003). Keep the port
   faithful to the C# behaviour; color-split names ("Boros Kuldotha") are intended.
 - **Card data:** Scryfall bulk data: `oracle_cards` (JSONL, gzipped) for canonical names, mana
-  value and land flags; `default_cards` later for `arena_id`
-  (needed to map Arena grpIds to names). Respect Scryfall's API guidelines (bulk files, not
+  value and land flags; `default_cards` for `arena_id` (Arena grpId -> name, committed as
+  `meta/arena-cards.json`; the agent asks `/cards/arena/:id` only for newer cards). Respect Scryfall's API guidelines (bulk files, not
   per-card spam; set a User-Agent).
 - Do NOT scrape sites whose terms forbid it (MTGGoldfish, etc.). Ask the owner before adding any new source.
 
@@ -95,9 +95,11 @@ P(c | A) = (decksWithCard + α) / (decks + 2α)   // additive smoothing, α = 0.
 - **Arena:** `Player.log` (Windows `%USERPROFILE%\AppData\LocalLow\Wizards Of The Coast\MTGA\`,
   macOS `~/Library/Logs/Wizards Of The Coast/MTGA/`). Requires "Detailed Logs (Plugin Support)".
   Opponent cards come from GRE `GameStateMessage` game objects owned by the opponent's seat that
-  become visible. Map `grpId` -> name via Scryfall `arena_id`.
-  Test fixtures: use sanitised logs (e.g. `manasight/manasight-corpus`), never the owner's raw log
-  (it contains tokens/account IDs).
+  become visible (ADR 0005: only revealed cards, live, never during official events; protocol in
+  ADR 0006). Map `grpId` -> name via Scryfall `arena_id`.
+  Test fixtures: sanitised logs from manasight-corpus (now at `frankfaustino/manasight-corpus`,
+  MIT), trimmed with `apps/arena-agent/scripts/trim-fixture.ts`. Never use or read the owner's
+  raw log (it contains tokens/account IDs).
 - **MTGO:** no live text log. Live data via `videre-project/MTGOSDK` (.NET). Post-game
   `Match_GameLog_*.dat` files exist (see `BigPeet/mtgo_utils`). Phase 4, not before.
 
@@ -123,7 +125,14 @@ pnpm --filter @scout/web build               # static PWA in apps/web/dist (depl
 ```
 
 The web app fetches `meta/<format>.json` at runtime (registered in `apps/web/src/formats.ts`);
-after rebuilding a meta, the next deploy picks it up. Later: `pnpm --filter arena-agent start -- --log <path>`.
+after rebuilding a meta, the next deploy picks it up. Arena agent:
+
+```
+pnpm --filter @scout/data build:arena-cards              # meta/arena-cards.json (after sync)
+pnpm --filter @scout/arena-agent start [-- --log <path>]  # ws://127.0.0.1:47800
+pnpm --filter @scout/arena-agent start -- --replay --log <path>  # print a log's events
+```
+
 Note: `pnpm fetch` is a built-in pnpm command, hence `sync`.
 
 ## Working with the owner

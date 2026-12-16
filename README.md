@@ -1,6 +1,7 @@
 # MTG Archetype Scout
 
-> Working name. Early development: the manual-input web app works for Pauper (Phase 2).
+> Working name. Early development: the web app works for Pauper and Standard, and an Arena
+> agent can feed it live (Phase 3).
 
 Guess your opponent's **Magic: The Gathering** deck archetype from the cards they have revealed
 so far. For each archetype the tool shows a **% likelihood**, explains which cards moved the
@@ -24,6 +25,23 @@ estimate, and lists the **cards to expect next**.
 Run the web app locally (`pnpm dev`), or once GitHub Pages is on, open it on your phone and
 "Add to Home Screen": it keeps working offline. The game in progress survives a reload.
 
+### Live with MTG Arena
+
+1. In Arena: Options → Account → turn on **Detailed Logs (Plugin Support)**, then restart Arena.
+2. Start the agent: `pnpm --filter @scout/arena-agent start`. It finds `Player.log` on Windows
+   and macOS (elsewhere pass `-- --log <path>`) and listens on `ws://127.0.0.1:47800`, on this
+   computer only.
+3. Open the web app (`pnpm dev`) and pick Standard. It shows "Arena connected" and adds the
+   opponent's cards as they show up; a new match starts a new game.
+
+<img src="docs/screenshots/arena-live.jpg" alt="Live from Arena: Mono Green Landfall at 96% after ten revealed cards" width="300">
+
+It only reads the log Arena writes for trackers, only uses cards the opponent has revealed, and
+never touches the game. Wizards has no published tracker policy, so read
+[ADR 0005](docs/adr/0005-arena-live-tracking.md) and **don't use it in official events** (Arena
+Opens, Qualifiers, Championships). For the GitHub Pages copy of the app, start the agent with
+`-- --origin https://<user>.github.io`; Chrome may ask to allow access to the local network.
+
 Or from the command line:
 
 ```sh
@@ -35,10 +53,11 @@ Accuracy on held-out decklists: [docs/eval/pauper.md](docs/eval/pauper.md).
 ## Repository layout
 
 ```
-packages/core   types, card name normalisation, classifier (pure TS, no I/O)
-packages/data   scripts that build meta/<format>.json
-apps/web        manual-input web app (Vite + React)
-docs/           PLAN.md and architecture decision records (docs/adr)
+packages/core     types, card name normalisation, classifier (pure TS, no I/O)
+packages/data     scripts that build meta/<format>.json
+apps/web          manual-input web app (Vite + React)
+apps/arena-agent  Node CLI: Arena Player.log -> local WebSocket -> web app
+docs/             PLAN.md and architecture decision records (docs/adr)
 ```
 
 ## Development
@@ -69,7 +88,9 @@ See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
   Jiliac and contributors.
 - Archetype matching: ported from [MTGOArchetypeParser](https://github.com/Badaro/MTGOArchetypeParser)
   (MIT) by Badaro.
-- Card data: [Scryfall](https://scryfall.com) bulk data.
+- Card data: [Scryfall](https://scryfall.com) bulk data, including Arena card ids.
+- Arena test logs: [manasight-corpus](https://github.com/frankfaustino/manasight-corpus) (MIT),
+  sanitised `Player.log` captures.
 
 ## License
 

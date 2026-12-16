@@ -46,6 +46,9 @@ Status: built as an offline PWA (text only, no card images), with undo and the g
 
 Done when: playing an Arena match updates the web app live.
 
+Status: built and tested on corpus logs and a simulated live match (ADRs 0005, 0006). A Standard
+meta was added for Arena. Waiting for one real Arena match by the owner.
+
 ## Phase 4 — MTGO agent
 
 - C# console app on MTGOSDK; subscribe to game events, emit `card_seen` to the same WebSocket.
