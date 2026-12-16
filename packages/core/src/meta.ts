@@ -24,6 +24,8 @@ export type ArchetypeMeta = {
   decks: number;
   /** decks / all labelled decks. */
   metaShare: number;
+  /** Most common deck color in WUBRG order ("UB", "R"...), "C" for colorless. */
+  colors?: string;
   cards: Record<string, ArchetypeCardStats>;
 };
 

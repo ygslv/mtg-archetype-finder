@@ -34,9 +34,9 @@ const meta = buildMeta({
   unlabelledDecks: 1,
   catalog,
   decks: [
-    deck("Madness", { "Kiln Fiend": 4, "Lightning Bolt": 4, Mountain: 16 }),
-    deck("Madness", { "Kiln Fiend": 3, Mountain: 17 }),
-    deck("Madness", { "Kiln Fiend": 4, "Lightning Bolt": 2, Mountain: 16 }),
+    { ...deck("Madness", { "Kiln Fiend": 4, "Lightning Bolt": 4, Mountain: 16 }), color: "R" },
+    { ...deck("Madness", { "Kiln Fiend": 3, Mountain: 17 }), color: "BR" },
+    { ...deck("Madness", { "Kiln Fiend": 4, "Lightning Bolt": 2, Mountain: 16 }), color: "R" },
     deck("Faeries", { "Delver of Secrets": 4, "Fire // Ice": 2, "Mystery Card": 1 }),
   ],
 });
@@ -58,6 +58,11 @@ describe("buildMeta", () => {
       ["Madness", 3, 0.75],
       ["Faeries", 1, 0.25],
     ]);
+  });
+
+  it("stores the most common deck color, if known", () => {
+    expect(meta.archetypes[0]?.colors).toBe("R");
+    expect(meta.archetypes[1]?.colors).toBeUndefined();
   });
 
   it("computes presence and average copies over the decks that play a card", () => {

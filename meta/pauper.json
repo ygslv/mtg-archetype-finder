@@ -16,6 +16,7 @@
       "name": "Red Madness",
       "decks": 190,
       "metaShare": 0.1304,
+      "colors": "R",
       "cards": {
         "Fiery Temper": {
           "presence": 1,
@@ -211,6 +212,7 @@
       "name": "Dimir Faeries",
       "decks": 177,
       "metaShare": 0.1215,
+      "colors": "UB",
       "cards": {
         "Baleful Strix": {
           "presence": 1,
@@ -402,6 +404,7 @@
       "name": "Mono Blue Terror",
       "decks": 125,
       "metaShare": 0.0858,
+      "colors": "U",
       "cards": {
         "Brainstorm": {
           "presence": 1,
@@ -529,6 +532,7 @@
       "name": "Grixis Affinity",
       "decks": 79,
       "metaShare": 0.0542,
+      "colors": "UBR",
       "cards": {
         "Blood Fountain": {
           "presence": 1,
@@ -672,6 +676,7 @@
       "name": "Spy Combo",
       "decks": 77,
       "metaShare": 0.0528,
+      "colors": "BG",
       "cards": {
         "Balustrade Spy": {
           "presence": 1,
@@ -807,6 +812,7 @@
       "name": "Ruby Storm",
       "decks": 76,
       "metaShare": 0.0522,
+      "colors": "RG",
       "cards": {
         "Desperate Ritual": {
           "presence": 1,
@@ -930,6 +936,7 @@
       "name": "Mardu Midrange",
       "decks": 61,
       "metaShare": 0.0419,
+      "colors": "WBR",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -1109,6 +1116,7 @@
       "name": "Red Rally",
       "decks": 61,
       "metaShare": 0.0419,
+      "colors": "R",
       "cards": {
         "Clockwork Percussionist": {
           "presence": 1,
@@ -1232,6 +1240,7 @@
       "name": "Elves",
       "decks": 49,
       "metaShare": 0.0336,
+      "colors": "G",
       "cards": {
         "Lead the Stampede": {
           "presence": 1,
@@ -1395,6 +1404,7 @@
       "name": "Aura Bogles",
       "decks": 43,
       "metaShare": 0.0295,
+      "colors": "WG",
       "cards": {
         "Abundant Growth": {
           "presence": 1,
@@ -1474,6 +1484,7 @@
       "name": "White Aggro",
       "decks": 41,
       "metaShare": 0.0281,
+      "colors": "W",
       "cards": {
         "Leonardo, Big Brother": {
           "presence": 1,
@@ -1705,6 +1716,7 @@
       "name": "Golgari Garden",
       "decks": 37,
       "metaShare": 0.0254,
+      "colors": "BG",
       "cards": {
         "Campfire": {
           "presence": 1,
@@ -1844,6 +1856,7 @@
       "name": "Orzhov Midrange",
       "decks": 31,
       "metaShare": 0.0213,
+      "colors": "WB",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -1999,6 +2012,7 @@
       "name": "Tron",
       "decks": 31,
       "metaShare": 0.0213,
+      "colors": "BRG",
       "cards": {
         "Bramble Wurm": {
           "presence": 1,
@@ -2238,6 +2252,7 @@
       "name": "Ephemerate Tron",
       "decks": 28,
       "metaShare": 0.0192,
+      "colors": "UBRG",
       "cards": {
         "Bojuka Bog": {
           "presence": 1,
@@ -2433,6 +2448,7 @@
       "name": "Dimir Control",
       "decks": 27,
       "metaShare": 0.0185,
+      "colors": "UB",
       "cards": {
         "Baleful Strix": {
           "presence": 1,
@@ -2572,6 +2588,7 @@
       "name": "Turbo Fog",
       "decks": 27,
       "metaShare": 0.0185,
+      "colors": "UBG",
       "cards": {
         "Bojuka Bog": {
           "presence": 1,
@@ -2827,6 +2844,7 @@
       "name": "Esper Affinity",
       "decks": 22,
       "metaShare": 0.0151,
+      "colors": "WUB",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -2994,6 +3012,7 @@
       "name": "Jund Midrange",
       "decks": 22,
       "metaShare": 0.0151,
+      "colors": "BRG",
       "cards": {
         "Cast Down": {
           "presence": 1,
@@ -3117,6 +3136,7 @@
       "name": "Azorius Familiars",
       "decks": 20,
       "metaShare": 0.0137,
+      "colors": "WU",
       "cards": {
         "Archaeomancer": {
           "presence": 1,
@@ -3280,6 +3300,7 @@
       "name": "Tireless Tribe",
       "decks": 20,
       "metaShare": 0.0137,
+      "colors": "WR",
       "cards": {
         "Aurora Eidolon": {
           "presence": 1,
@@ -3395,6 +3416,7 @@
       "name": "Gates",
       "decks": 17,
       "metaShare": 0.0117,
+      "colors": "WRG",
       "cards": {
         "Basilisk Gate": {
           "presence": 1,
@@ -3510,6 +3532,7 @@
       "name": "Jeskai Ephemerate",
       "decks": 14,
       "metaShare": 0.0096,
+      "colors": "WUR",
       "cards": {
         "Archaeomancer": {
           "presence": 1,
@@ -3725,6 +3748,7 @@
       "name": "Boros Midrange",
       "decks": 12,
       "metaShare": 0.0082,
+      "colors": "WR",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -3852,6 +3876,7 @@
       "name": "Golgari Midrange",
       "decks": 12,
       "metaShare": 0.0082,
+      "colors": "BG",
       "cards": {
         "Bojuka Bog": {
           "presence": 1,
@@ -3979,6 +4004,7 @@
       "name": "Grixis Control",
       "decks": 12,
       "metaShare": 0.0082,
+      "colors": "UBR",
       "cards": {
         "Baleful Strix": {
           "presence": 1,
@@ -4158,6 +4184,7 @@
       "name": "Gruul Ramp",
       "decks": 12,
       "metaShare": 0.0082,
+      "colors": "RG",
       "cards": {
         "Arbor Elf": {
           "presence": 1,
@@ -4233,6 +4260,7 @@
       "name": "Izzet Control",
       "decks": 11,
       "metaShare": 0.0075,
+      "colors": "UR",
       "cards": {
         "Augur of Bolas": {
           "presence": 1,
@@ -4332,6 +4360,7 @@
       "name": "Cycle Storm",
       "decks": 9,
       "metaShare": 0.0062,
+      "colors": "BR",
       "cards": {
         "Barren Moor": {
           "presence": 1,
@@ -4443,6 +4472,7 @@
       "name": "Rakdos Madness",
       "decks": 9,
       "metaShare": 0.0062,
+      "colors": "BR",
       "cards": {
         "Alms of the Vein": {
           "presence": 1,
@@ -4558,6 +4588,7 @@
       "name": "Mono Black Sacrifice",
       "decks": 8,
       "metaShare": 0.0055,
+      "colors": "B",
       "cards": {
         "Bloodthrone Vampire": {
           "presence": 1,
@@ -4661,6 +4692,7 @@
       "name": "Caw Gates",
       "decks": 7,
       "metaShare": 0.0048,
+      "colors": "WU",
       "cards": {
         "Basilisk Gate": {
           "presence": 1,
@@ -4784,6 +4816,7 @@
       "name": "Jeskai Familiars",
       "decks": 7,
       "metaShare": 0.0048,
+      "colors": "WUR",
       "cards": {
         "Archaeomancer": {
           "presence": 1,
@@ -4875,6 +4908,7 @@
       "name": "Mono White Heroic",
       "decks": 6,
       "metaShare": 0.0041,
+      "colors": "W",
       "cards": {
         "Akroan Skyguard": {
           "presence": 1,
@@ -4978,6 +5012,7 @@
       "name": "Simic Ramp",
       "decks": 6,
       "metaShare": 0.0041,
+      "colors": "UG",
       "cards": {
         "Brainstorm": {
           "presence": 1,
@@ -5081,6 +5116,7 @@
       "name": "Sultai Proliferate Poison",
       "decks": 6,
       "metaShare": 0.0041,
+      "colors": "UBG",
       "cards": {
         "Contentious Plan": {
           "presence": 1,
@@ -5172,6 +5208,7 @@
       "name": "Bant Familiars",
       "decks": 5,
       "metaShare": 0.0034,
+      "colors": "WUG",
       "cards": {
         "Archaeomancer": {
           "presence": 1,
@@ -5283,6 +5320,7 @@
       "name": "Izzet Faeries",
       "decks": 5,
       "metaShare": 0.0034,
+      "colors": "UR",
       "cards": {
         "Augur of Bolas": {
           "presence": 1,
@@ -5390,6 +5428,7 @@
       "name": "Mono Blue Faeries",
       "decks": 5,
       "metaShare": 0.0034,
+      "colors": "U",
       "cards": {
         "Counterspell": {
           "presence": 1,
@@ -5477,6 +5516,7 @@
       "name": "Mono Red Burn",
       "decks": 5,
       "metaShare": 0.0034,
+      "colors": "R",
       "cards": {
         "Fiery Temper": {
           "presence": 1,
@@ -5540,6 +5580,7 @@
       "name": "Dimir Terror",
       "decks": 4,
       "metaShare": 0.0027,
+      "colors": "UB",
       "cards": {
         "Brainstorm": {
           "presence": 1,
@@ -5687,6 +5728,7 @@
       "name": "Grixis Faeries",
       "decks": 4,
       "metaShare": 0.0027,
+      "colors": "UBR",
       "cards": {
         "Augur of Bolas": {
           "presence": 1,
@@ -5806,6 +5848,7 @@
       "name": "Izzet Terror",
       "decks": 4,
       "metaShare": 0.0027,
+      "colors": "UR",
       "cards": {
         "Azure Fleet Admiral": {
           "presence": 1,
@@ -5905,6 +5948,7 @@
       "name": "Jund Graveyard",
       "decks": 4,
       "metaShare": 0.0027,
+      "colors": "BRG",
       "cards": {
         "Circle of the Land Druid": {
           "presence": 1,
@@ -6016,6 +6060,7 @@
       "name": "WUBR Synthesizer",
       "decks": 4,
       "metaShare": 0.0027,
+      "colors": "WUBR",
       "cards": {
         "Cryogen Relic": {
           "presence": 1,
@@ -6155,6 +6200,7 @@
       "name": "Esper Midrange",
       "decks": 3,
       "metaShare": 0.0021,
+      "colors": "WUB",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -6246,6 +6292,7 @@
       "name": "WUBR Ephemerate",
       "decks": 3,
       "metaShare": 0.0021,
+      "colors": "WUBR",
       "cards": {
         "Archaeomancer": {
           "presence": 1,
@@ -6345,6 +6392,7 @@
       "name": "Azorius Affinity",
       "decks": 2,
       "metaShare": 0.0014,
+      "colors": "WU",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -6424,6 +6472,7 @@
       "name": "Azorius Control",
       "decks": 2,
       "metaShare": 0.0014,
+      "colors": "WU",
       "cards": {
         "Abjure": {
           "presence": 1,
@@ -6519,6 +6568,7 @@
       "name": "WUBR Affinity",
       "decks": 2,
       "metaShare": 0.0014,
+      "colors": "WUBR",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -6622,6 +6672,7 @@
       "name": "Grixis Midrange",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "UBR",
       "cards": {
         "Black Mage's Rod": {
           "presence": 1,
@@ -6705,6 +6756,7 @@
       "name": "Infect",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "G",
       "cards": {
         "Apostle's Blessing": {
           "presence": 1,
@@ -6764,6 +6816,7 @@
       "name": "Jund Garden",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "BRG",
       "cards": {
         "Accursed Marauder": {
           "presence": 1,
@@ -6879,6 +6932,7 @@
       "name": "Mardu Synthesizer",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "WBR",
       "cards": {
         "Black Mage's Rod": {
           "presence": 1,
@@ -6974,6 +7028,7 @@
       "name": "Mono Green Garden",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "G",
       "cards": {
         "Bayou Groff": {
           "presence": 1,
@@ -7045,6 +7100,7 @@
       "name": "Mono Red Graveyard",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "R",
       "cards": {
         "Basking Rootwalla": {
           "presence": 1,
@@ -7108,6 +7164,7 @@
       "name": "Mono Red Kiln Fiend",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "R",
       "cards": {
         "Faithless Looting": {
           "presence": 1,
@@ -7163,6 +7220,7 @@
       "name": "Naya Midrange",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "WRG",
       "cards": {
         "Ancient Den": {
           "presence": 1,
@@ -7254,6 +7312,7 @@
       "name": "Naya Ramp",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "WRG",
       "cards": {
         "Arbor Elf": {
           "presence": 1,
@@ -7325,6 +7384,7 @@
       "name": "Rakdos Affinity",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "BR",
       "cards": {
         "Black Mage's Rod": {
           "presence": 1,
@@ -7436,6 +7496,7 @@
       "name": "Temur Control",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "URG",
       "cards": {
         "Azure Fleet Admiral": {
           "presence": 1,
@@ -7547,6 +7608,7 @@
       "name": "UBRG Proliferate Poison",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "UBRG",
       "cards": {
         "Contentious Plan": {
           "presence": 1,
@@ -7642,6 +7704,7 @@
       "name": "Walls Combo",
       "decks": 1,
       "metaShare": 0.0007,
+      "colors": "G",
       "cards": {
         "Axebane Guardian": {
           "presence": 1,

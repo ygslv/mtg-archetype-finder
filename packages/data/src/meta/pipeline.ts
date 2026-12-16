@@ -11,6 +11,7 @@ import { createCardCatalog, type CardCatalog } from "./build-meta.js";
 export type PreparedDeck = {
   deck: Decklist;
   archetype: string;
+  color: string;
   main: Map<string, number>;
 };
 
@@ -56,7 +57,7 @@ export async function prepareDecks(
       const canonical = catalog.canonical(name);
       main.set(canonical, (main.get(canonical) ?? 0) + count);
     }
-    labelled.push({ deck, archetype: match.name, main });
+    labelled.push({ deck, archetype: match.name, color: result.color, main });
   }
 
   return { window, sources, catalog, labelled, unlabelled, conflicts, fallbackCount };

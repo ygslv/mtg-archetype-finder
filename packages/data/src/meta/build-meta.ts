@@ -4,6 +4,8 @@ import type { ScryfallCard } from "../sources/scryfall.js";
 /** A decklist with its archetype label and canonical card names. */
 export type LabelledDeck = {
   archetype: string;
+  /** Deck color from the archetype rules ("UB", "C"...). */
+  color?: string;
   main: ReadonlyMap<string, number>;
 };
 
@@ -80,6 +82,7 @@ export function buildMeta({
         name,
         decks: list.length,
         metaShare: round(list.length / decks.length, 4),
+        ...mostCommonColor(list),
         cards,
       };
     })
@@ -104,6 +107,14 @@ export function buildMeta({
     cards,
     aliases: buildAliases(names, catalog),
   };
+}
+
+/** `{ colors }` with the most common deck color (ties: alphabetical), or nothing. */
+function mostCommonColor(list: readonly LabelledDeck[]): { colors?: string } {
+  const counts = new Map<string, number>();
+  for (const { color } of list) if (color) counts.set(color, (counts.get(color) ?? 0) + 1);
+  const [best] = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+  return best ? { colors: best[0] } : {};
 }
 
 /** Other spellings of meta cards (face names, full DFC names), when they are unambiguous. */
