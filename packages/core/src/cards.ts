@@ -25,7 +25,7 @@ export function cardLookupKey(name: string): string {
 
 export type CardIndex = {
   /** Canonical name for any way of writing a card in the meta, or undefined. */
-  resolve(name: string): string | undefined;
+  resolve: (name: string) => string | undefined;
   /** Canonical names, sorted: for autocomplete. */
   names: readonly string[];
 };
