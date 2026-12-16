@@ -1,6 +1,6 @@
 # MTG Archetype Scout
 
-> Working name. Early development: Phase 0 (skeleton).
+> Working name. Early development: the manual-input web app works for Pauper (Phase 2).
 
 Guess your opponent's **Magic: The Gathering** deck archetype from the cards they have revealed
 so far. For each archetype the tool shows a **% likelihood**, explains which cards moved the
@@ -19,7 +19,12 @@ estimate, and lists the **cards to expect next**.
 3. Input adapters (manual UI, Arena agent, MTGO agent) all emit the same `CardSeenEvent`
    ([JSON Schema](packages/core/schema/card-seen-event.schema.json)).
 
-Try it from the command line:
+<img src="docs/screenshots/mobile.jpg" alt="The app on a phone: Dimir Faeries at 92% after Spellstutter Sprite and Counterspell" width="300">
+
+Run the web app locally (`pnpm dev`), or once GitHub Pages is on, open it on your phone and
+"Add to Home Screen": it keeps working offline. The game in progress survives a reload.
+
+Or from the command line:
 
 ```sh
 pnpm --filter @scout/data classify -- "Lightning Bolt" "Fireblast"
@@ -42,11 +47,16 @@ Requires Node 22 (see `.nvmrc`) and pnpm (version pinned in `package.json`).
 
 ```sh
 pnpm install
+pnpm dev           # web app on http://localhost:5173
 pnpm test          # all packages
 pnpm lint
 pnpm typecheck
 pnpm format
 ```
+
+`pnpm --filter @scout/web build` writes the static site to `apps/web/dist`. Pushes to `main` deploy
+it to GitHub Pages (`.github/workflows/pages.yml`; set Settings → Pages → Source to
+"GitHub Actions" once).
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 

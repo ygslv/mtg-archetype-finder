@@ -118,9 +118,12 @@ pnpm --filter @scout/data sync -- --format pauper        # download sources into
 pnpm --filter @scout/data build:meta -- --format pauper  # write meta/pauper.json (committed)
 pnpm --filter @scout/data classify -- "Kiln Fiend" "Lightning Bolt"
 pnpm --filter @scout/data eval -- --format pauper        # writes docs/eval/pauper.md, has thresholds
+pnpm dev                                     # web app (Vite) on http://localhost:5173
+pnpm --filter @scout/web build               # static PWA in apps/web/dist (deployed by pages.yml)
 ```
 
-Later phases: `pnpm --filter @scout/web dev`, `pnpm --filter arena-agent start -- --log <path>`.
+The web app fetches `meta/<format>.json` at runtime (registered in `apps/web/src/formats.ts`);
+after rebuilding a meta, the next deploy picks it up. Later: `pnpm --filter arena-agent start -- --log <path>`.
 Note: `pnpm fetch` is a built-in pnpm command, hence `sync`.
 
 ## Working with the owner

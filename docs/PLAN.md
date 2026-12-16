@@ -33,6 +33,9 @@ and the eval shows top-3 accuracy per k.
 
 Done when: usable on the phone at a game night.
 
+Status: built as an offline PWA (text only, no card images), with undo and the game saved in
+`localStorage`. Deploy via `.github/workflows/pages.yml` once the repo is on GitHub.
+
 ## Phase 3 — Arena agent
 
 - Node CLI tails `Player.log` (handles log rotation / Player-prev.log).
