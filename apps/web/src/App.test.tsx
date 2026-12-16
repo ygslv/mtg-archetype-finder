@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
 import { App } from "./App";
+import { FakeWebSocket } from "./fake-websocket";
 import { TEST_META } from "./test-meta";
 
 function mockMeta(response: Response | (() => Response)) {
@@ -92,5 +94,86 @@ describe("App", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Could not load the Pauper meta (HTTP 404). Check your connection and reload.",
     );
+  });
+
+  describe("with the Arena agent", () => {
+    const at = "2026-12-16T20:00:00.000Z";
+    const hello = { type: "hello", agent: "arena", version: "0.1.0" };
+    const started = (gameId: string) => ({ type: "match_started", source: "arena", gameId, at });
+    const seen = (gameId: string, cardName: string) => ({
+      type: "card_seen",
+      source: "arena",
+      gameId,
+      cardName,
+      at,
+    });
+    const send = (message: unknown) => act(() => FakeWebSocket.last.receive(message));
+
+    it("connects to the local agent and adds the cards it reports", async () => {
+      render(<App />);
+      await findCardInput();
+      expect(FakeWebSocket.last.url).toBe("ws://127.0.0.1:47800");
+      expect(screen.queryByText(/Arena connected/)).not.toBeInTheDocument();
+
+      send(hello);
+      expect(screen.getByRole("status")).toHaveTextContent("Arena connected");
+      expect(screen.getByText(/during official Arena events/)).toBeInTheDocument();
+
+      send(started("m1"));
+      send(seen("m1", "Counterspell"));
+      send(seen("m1", "Spellstutter Sprite"));
+      expect(ranking().getAllByRole("listitem")[0]).toHaveTextContent("Dimir Faeries");
+      expect(
+        screen.getByRole("button", { name: "Remove Spellstutter Sprite" }),
+      ).toBeInTheDocument();
+    });
+
+    it("starts a new game for a new match, which Undo brings back", async () => {
+      const user = userEvent.setup();
+      render(<App />);
+      const input = await findCardInput();
+      await user.type(input, "bolt{Enter}");
+
+      send(hello);
+      send(started("m1"));
+      expect(
+        screen.queryByRole("button", { name: "Remove Lightning Bolt" }),
+      ).not.toBeInTheDocument();
+      send(seen("m1", "Counterspell"));
+
+      // A reconnect replays the same match: nothing is lost.
+      send(started("m1"));
+      expect(screen.getByRole("button", { name: "Remove Counterspell" })).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(screen.getByRole("button", { name: "Remove Lightning Bolt" })).toBeInTheDocument();
+    });
+
+    it("ignores anything that is not an agent message", async () => {
+      render(<App />);
+      await findCardInput();
+      send({ type: "card_seen", cardName: "Counterspell" });
+      act(() => FakeWebSocket.last.onmessage?.(new MessageEvent("message", { data: "{oops" })));
+      expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+    });
+
+    it("shows when the agent goes away and tries again later", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        render(<App />);
+        await findCardInput();
+        send(hello);
+        act(() => FakeWebSocket.last.drop());
+        expect(screen.queryByText(/Arena connected/)).not.toBeInTheDocument();
+        expect(FakeWebSocket.instances).toHaveLength(1);
+        act(() => {
+          vi.advanceTimersByTime(5000);
+        });
+        expect(FakeWebSocket.instances).toHaveLength(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

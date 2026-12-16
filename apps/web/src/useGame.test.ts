@@ -34,4 +34,24 @@ describe("useGame", () => {
     localStorage.setItem("scout:game:pauper", "{not json");
     expect(renderHook(() => useGame("pauper")).result.current.seen).toEqual([]);
   });
+
+  it("starts a new game when the agent reports a new match, not when it repeats one", () => {
+    const { result } = renderHook(() => useGame("standard"));
+    act(() => result.current.add("Llanowar Elves"));
+    act(() => result.current.startMatch("m1"));
+    expect(result.current.seen).toEqual([]);
+    act(() => result.current.add("Counterspell"));
+    act(() => result.current.startMatch("m1"));
+    expect(result.current.seen).toEqual(["Counterspell"]);
+
+    // The match id is saved with the game, so a reload during the match keeps it.
+    const reloaded = renderHook(() => useGame("standard"));
+    act(() => reloaded.result.current.startMatch("m1"));
+    expect(reloaded.result.current.seen).toEqual(["Counterspell"]);
+  });
+
+  it("reads games saved by the previous version (a plain list)", () => {
+    localStorage.setItem("scout:game:pauper", JSON.stringify(["Fireblast"]));
+    expect(renderHook(() => useGame("pauper")).result.current.seen).toEqual(["Fireblast"]);
+  });
 });

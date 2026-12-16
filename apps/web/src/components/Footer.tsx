@@ -7,9 +7,17 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 const day = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
 
-export function Footer({ meta, formatLabel }: { meta: FormatMeta; formatLabel: string }) {
+type Props = { meta: FormatMeta; formatLabel: string; agentConnected?: boolean };
+
+export function Footer({ meta, formatLabel, agentConnected = false }: Props) {
   return (
     <footer className="footer">
+      {agentConnected && (
+        <p className="footer__warning">
+          Live tracking is for casual play. Don&rsquo;t use it during official Arena events (Arena
+          Opens, Qualifiers, Championships).
+        </p>
+      )}
       <p>
         {formatLabel} meta from {day(meta.window.from)} to {day(meta.window.to)}, built from{" "}
         {meta.totalDecks.toLocaleString("en-GB")} MTGO decklists.

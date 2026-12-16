@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 
 const MAX_HISTORY = 50;
 
-type GameState = {
-  /** Cards seen this game, in the order they were added. */
-  seen: string[];
-  /** Earlier versions of `seen`, for Undo (also undoes "New game"). */
-  history: string[][];
+/** One game: the opponent's cards, and the agent's match id when an agent started it. */
+type Snapshot = { seen: string[]; gameId?: string };
+
+type GameState = Snapshot & {
+  /** Earlier snapshots, for Undo (also undoes "New game"). */
+  history: Snapshot[];
 };
 
 export type Game = {
@@ -16,21 +17,35 @@ export type Game = {
   undo: () => void;
   canUndo: boolean;
   reset: () => void;
+  /** An agent saw a match start: a new game unless it is the one already shown. */
+  startMatch: (gameId: string) => void;
 };
 
 const storageKey = (format: string) => `scout:game:${format}`;
 
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((card) => typeof card === "string");
+
 function load(format: string): GameState {
   try {
-    const seen: unknown = JSON.parse(localStorage.getItem(storageKey(format)) ?? "[]");
-    if (Array.isArray(seen) && seen.every((card) => typeof card === "string")) {
-      return { seen, history: [] };
+    const saved: unknown = JSON.parse(localStorage.getItem(storageKey(format)) ?? "[]");
+    if (isStringArray(saved)) return { seen: saved, history: [] }; // Phase 2 format.
+    if (typeof saved === "object" && saved !== null && "seen" in saved) {
+      const { seen, gameId } = saved as { seen: unknown; gameId?: unknown };
+      if (isStringArray(seen)) {
+        return { seen, ...(typeof gameId === "string" ? { gameId } : {}), history: [] };
+      }
     }
   } catch {
     // Unreadable storage: start a new game.
   }
   return { seen: [], history: [] };
 }
+
+const snapshot = ({ seen, gameId }: GameState): Snapshot => ({
+  seen,
+  ...(gameId === undefined ? {} : { gameId }),
+});
 
 /** The opponent's cards seen this game, saved per format so a reload keeps the game. */
 export function useGame(format: string): Game {
@@ -44,34 +59,59 @@ export function useGame(format: string): Game {
   }
 
   useEffect(() => {
-    localStorage.setItem(storageKey(format), JSON.stringify(state.seen));
-  }, [format, state.seen]);
+    localStorage.setItem(storageKey(format), JSON.stringify(snapshot(state)));
+  }, [format, state]);
 
-  const change = useCallback((next: (seen: string[]) => string[]) => {
-    setState(({ seen, history }) => {
-      const updated = next(seen);
-      if (updated === seen) return { seen, history };
-      return { seen: updated, history: [...history, seen].slice(-MAX_HISTORY) };
+  const change = useCallback((next: (current: Snapshot) => Snapshot) => {
+    setState((current) => {
+      const updated = next(snapshot(current));
+      if (updated.seen === current.seen && updated.gameId === current.gameId) return current;
+      return {
+        ...updated,
+        history: [...current.history, snapshot(current)].slice(-MAX_HISTORY),
+      };
     });
   }, []);
+
+  const withSeen = (current: Snapshot, seen: string[]): Snapshot => ({ ...current, seen });
 
   return {
     seen: state.seen,
     add: useCallback(
-      (card: string) => change((seen) => (seen.includes(card) ? seen : [...seen, card])),
+      (card: string) =>
+        change((current) =>
+          current.seen.includes(card) ? current : withSeen(current, [...current.seen, card]),
+        ),
       [change],
     ),
     remove: useCallback(
       (card: string) =>
-        change((seen) => (seen.includes(card) ? seen.filter((c) => c !== card) : seen)),
+        change((current) =>
+          current.seen.includes(card)
+            ? withSeen(
+                current,
+                current.seen.filter((c) => c !== card),
+              )
+            : current,
+        ),
       [change],
     ),
-    reset: useCallback(() => change((seen) => (seen.length === 0 ? seen : [])), [change]),
+    reset: useCallback(
+      () => change((current) => (current.seen.length === 0 ? current : { seen: [] })),
+      [change],
+    ),
+    startMatch: useCallback(
+      (gameId: string) =>
+        change((current) => (current.gameId === gameId ? current : { seen: [], gameId })),
+      [change],
+    ),
     undo: useCallback(
       () =>
-        setState(({ seen, history }) => {
+        setState(({ history, ...current }) => {
           const previous = history.at(-1);
-          return previous ? { seen: previous, history: history.slice(0, -1) } : { seen, history };
+          return previous
+            ? { ...previous, history: history.slice(0, -1) }
+            : { ...current, history };
         }),
       [],
     ),

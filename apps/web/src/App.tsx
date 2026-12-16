@@ -1,5 +1,5 @@
-import { createCardIndex, createClassifier, type FormatMeta } from "@scout/core";
-import { useMemo, useState } from "react";
+import { createCardIndex, createClassifier, type AgentMessage, type FormatMeta } from "@scout/core";
+import { useCallback, useMemo, useState } from "react";
 import { CardInput } from "./components/CardInput";
 import { Expect } from "./components/Expect";
 import { Footer } from "./components/Footer";
@@ -7,6 +7,7 @@ import { Results } from "./components/Results";
 import { SeenCards } from "./components/SeenCards";
 import { DEFAULT_FORMAT, findFormat, FORMATS } from "./formats";
 import { createSearchIndex } from "./search";
+import { useAgent } from "./useAgent";
 import { useGame } from "./useGame";
 import { useMeta } from "./useMeta";
 
@@ -29,9 +30,25 @@ function Scout({
   const result = useMemo(() => classifier.classify(game.seen), [classifier, game.seen]);
   const hasEvidence = result.seen.length > result.unknownCards.length;
 
+  const { startMatch, add } = game;
+  const agent = useAgent(
+    useCallback(
+      (message: AgentMessage) => {
+        if (message.type === "match_started") startMatch(message.gameId);
+        else if (message.type === "card_seen") add(message.cardName);
+      },
+      [startMatch, add],
+    ),
+  );
+
   return (
     <>
       <main className="content">
+        {agent.connected && (
+          <p className="agent" role="status">
+            Arena connected. Your opponent&rsquo;s cards are added as they show up.
+          </p>
+        )}
         <Results result={result} colorsOf={(name) => colors.get(name)} isPrior={!hasEvidence} />
         {!hasEvidence && <p className="hint">Add the first card your opponent plays.</p>}
         <SeenCards
@@ -44,7 +61,7 @@ function Scout({
           onReset={game.reset}
         />
         {hasEvidence && <Expect cards={result.expect} onAdd={game.add} />}
-        <Footer meta={meta} formatLabel={formatLabel} />
+        <Footer meta={meta} formatLabel={formatLabel} agentConnected={agent.connected} />
       </main>
       <div className="dock">
         <CardInput

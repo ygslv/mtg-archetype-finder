@@ -143,6 +143,24 @@ a {
   color: var(--parchment);
 }
 
+.agent {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.agent::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--brass);
+  transform: translateY(-0.05rem);
+}
+
 /* ----------------------------------------------------------------- results */
 
 .results {
@@ -431,6 +449,10 @@ a {
   border-top: 1px solid var(--felt-line);
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.footer__warning {
+  color: var(--parchment);
 }
 
 .footer a {
