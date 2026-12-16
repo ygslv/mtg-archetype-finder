@@ -1,6 +1,7 @@
-// MTG Arena agent: follows Player.log and sends the opponent's revealed cards to the web app.
+// Archetype Scout agent: follows Arena's Player.log and sends the opponent's revealed cards to
+// the web app.
 //
-//   pnpm --filter @scout/arena-agent start [-- --log <Player.log>] [--port 47800]
+//   pnpm agent [-- --log <Player.log>] [--port 47800]
 //        [--origin https://<user>.github.io] [--no-scryfall] [--replay]
 //
 // --replay prints the events of a whole log and exits (for debugging and demos).
@@ -10,9 +11,10 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { AgentMessage } from "@scout/core";
 import packageJson from "../package.json" with { type: "json" };
-import { createCardNames, loadArenaCards, scryfallLookup } from "./cards.js";
-import { defaultLogPath } from "./log-path.js";
-import { createArenaParser, type ArenaParser } from "./parser.js";
+import { createCardNames, loadArenaCards, scryfallLookup } from "./arena/cards.js";
+import { defaultLogPath } from "./arena/log-path.js";
+import { createArenaParser, type ArenaParser } from "./arena/parser.js";
+import { toSessionEvent } from "./arena/source.js";
 import { DEFAULT_PORT, startServer } from "./server.js";
 import { createSession } from "./session.js";
 import { tailFile } from "./tail.js";
@@ -91,7 +93,8 @@ function onLine(line: string): void {
           "Arena (Options > Account) and restart Arena.",
       );
     }
-    session.handle(event);
+    const sessionEvent = toSessionEvent(event);
+    if (sessionEvent) session.handle(sessionEvent);
   }
 }
 
@@ -101,7 +104,7 @@ if (values.replay) {
   process.exit(0);
 }
 
-console.log(`Archetype Scout Arena agent ${packageJson.version}`);
+console.log(`Archetype Scout agent ${packageJson.version}`);
 console.log(`Reading ${logPath}`);
 console.log(`Web app connection: ws://127.0.0.1:${server?.port ?? values.port}`);
 console.log("Only use it for casual play, not during official Arena events. Ctrl+C to stop.");

@@ -28,7 +28,7 @@ Run the web app locally (`pnpm dev`), or once GitHub Pages is on, open it on you
 ### Live with MTG Arena
 
 1. In Arena: Options → Account → turn on **Detailed Logs (Plugin Support)**, then restart Arena.
-2. Start the agent: `pnpm --filter @scout/arena-agent start`. It finds `Player.log` on Windows
+2. Start the agent: `pnpm agent`. It finds `Player.log` on Windows
    and macOS (elsewhere pass `-- --log <path>`) and listens on `ws://127.0.0.1:47800`, on this
    computer only.
 3. Open the web app (`pnpm dev`) and pick Standard. It shows "Arena connected" and adds the
@@ -56,7 +56,7 @@ Accuracy on held-out decklists: [docs/eval/pauper.md](docs/eval/pauper.md).
 packages/core     types, card name normalisation, classifier (pure TS, no I/O)
 packages/data     scripts that build meta/<format>.json
 apps/web          manual-input web app (Vite + React)
-apps/arena-agent  Node CLI: Arena Player.log -> local WebSocket -> web app
+apps/agent        Node CLI: Arena Player.log -> local WebSocket -> web app
 docs/             PLAN.md and architecture decision records (docs/adr)
 ```
 

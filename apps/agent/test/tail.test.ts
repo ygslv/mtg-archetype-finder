@@ -2,7 +2,7 @@ import { appendFile, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { tailFile, type Tail } from "../src/tail.js";
+import { tailBytes, tailFile, type Tail } from "../src/tail.js";
 
 let dir: string;
 let tail: Tail | undefined;
@@ -70,5 +70,27 @@ describe("tailFile", () => {
     await vi.waitFor(() => expect(events).toEqual(["missing"]));
     await writeFile(path, "hello\n");
     await vi.waitFor(() => expect(lines).toEqual(["hello"]));
+  });
+});
+
+describe("tailBytes", () => {
+  it("hands over raw bytes as they are appended, and starts over on truncation", async () => {
+    const path = join(dir, "Match_GameLog_x.dat");
+    await writeFile(path, Buffer.from([1, 0, 0xc3]));
+    const chunks: Buffer[] = [];
+    const events: string[] = [];
+    tail = tailBytes(path, {
+      intervalMs: 10,
+      onData: (data) => chunks.push(data),
+      onReset: () => events.push("reset"),
+      onCaughtUp: () => events.push("caught up"),
+    });
+    await vi.waitFor(() => expect(events).toEqual(["caught up"]));
+    await appendFile(path, Buffer.from([0xb3]));
+    await vi.waitFor(() => expect(Buffer.concat(chunks)).toEqual(Buffer.from([1, 0, 0xc3, 0xb3])));
+
+    await writeFile(path, Buffer.from([9]));
+    await vi.waitFor(() => expect(events).toContain("reset"));
+    await vi.waitFor(() => expect(chunks.at(-1)).toEqual(Buffer.from([9])));
   });
 });

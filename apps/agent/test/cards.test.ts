@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { canonicalName, createCardNames, scryfallLookup } from "../src/cards.js";
+import { canonicalName, createCardNames, scryfallLookup } from "../src/arena/cards.js";
 
 describe("canonicalName", () => {
   it("uses the front face, except for split cards", () => {

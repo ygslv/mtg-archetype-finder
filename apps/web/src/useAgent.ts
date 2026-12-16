@@ -1,7 +1,7 @@
 import { isAgentMessage, type AgentMessage } from "@scout/core";
 import { useEffect, useEffectEvent, useState } from "react";
 
-/** The Arena agent's port (apps/arena-agent). `?agent=<port>` in the URL overrides it. */
+/** The agent's port (apps/agent). `?agent=<port>` in the URL overrides it. */
 export const DEFAULT_AGENT_PORT = 47800;
 const RETRY_MS = 5000;
 

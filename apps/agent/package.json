@@ -1,9 +1,9 @@
 {
-  "name": "@scout/arena-agent",
+  "name": "@scout/agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reads MTG Arena's Player.log and sends the opponent's revealed cards to the web app over a local WebSocket.",
+  "description": "Reads MTG Arena and MTGO game files and sends the opponent's revealed cards to the web app over a local WebSocket.",
   "license": "MIT",
   "scripts": {
     "start": "tsx src/main.ts",

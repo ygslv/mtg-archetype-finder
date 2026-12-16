@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import cardsFile from "../../../meta/arena-cards.json" with { type: "json" };
-import { createArenaParser, type ParserEvent } from "../src/parser.js";
+import { createArenaParser, type ParserEvent } from "../src/arena/parser.js";
 import { fixtureLines } from "./fixture.js";
 
 const names: Record<string, string> = cardsFile.cards;

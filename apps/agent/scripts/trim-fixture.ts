@@ -2,14 +2,14 @@
 // test fixtures stay small. Keeps the "DETAILED LOGS" line, the header line before each kept
 // JSON line, and the single-line JSON of GRE and match room events.
 //
-//   pnpm --filter @scout/arena-agent exec tsx scripts/trim-fixture.ts <in.log[.gz]> <out.log.gz>
+//   pnpm --filter @scout/agent exec tsx scripts/trim-fixture.ts <in.log[.gz]> <out.log.gz>
 
 import { createReadStream, createWriteStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip, createGzip } from "node:zlib";
-import { isParsedLine } from "../src/parser.js";
+import { isParsedLine } from "../src/arena/parser.js";
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error("Usage: trim-fixture.ts <in.log[.gz]> <out.log.gz>");

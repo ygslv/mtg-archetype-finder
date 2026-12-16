@@ -1,10 +1,8 @@
 import { open, stat } from "node:fs/promises";
 import { StringDecoder } from "node:string_decoder";
 
-export type TailOptions = {
-  /** Called for every complete line, without the line break. */
-  onLine: (line: string) => void;
-  /** The file was replaced or truncated (Arena restarted), reading starts again from 0. */
+type TailEvents = {
+  /** The file was replaced or truncated (the game restarted), reading starts again from 0. */
   onReset?: () => void;
   /** The first read reached the end of the file: everything after this is live. */
   onCaughtUp?: () => void;
@@ -13,40 +11,36 @@ export type TailOptions = {
   intervalMs?: number;
 };
 
+export type TailBytesOptions = TailEvents & {
+  /** Called with every chunk read, in order. Chunks can end in the middle of a record. */
+  onData: (data: Buffer) => void;
+};
+
+export type TailOptions = TailEvents & {
+  /** Called for every complete line, without the line break. */
+  onLine: (line: string) => void;
+};
+
 export type Tail = { stop: () => Promise<void> };
 
 const CHUNK = 1 << 20;
 
 /**
- * Follow a growing text file by polling (fs.watch is unreliable on Windows). Starts at the
- * beginning, so the match in progress is found, then reads whatever is appended.
+ * Follow a growing file by polling (fs.watch is unreliable on Windows). Starts at the beginning,
+ * so the match in progress is found, then reads whatever is appended.
  *
  * Arena moves Player.log to Player-prev.log on start and writes a new file. We notice that the
  * file got shorter or is a different file (inode) and start over.
  */
-export function tailFile(path: string, options: TailOptions): Tail {
-  const { onLine, onReset, onCaughtUp, onMissing, intervalMs = 500 } = options;
+export function tailBytes(path: string, options: TailBytesOptions): Tail {
+  const { onData, onReset, onCaughtUp, onMissing, intervalMs = 500 } = options;
   let offset = 0;
   let inode: bigint | undefined;
-  let decoder = new StringDecoder("utf8");
-  let rest = "";
   let missing = false;
   let caughtUp = false;
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   let running: Promise<void> = Promise.resolve();
-
-  function restart(): void {
-    offset = 0;
-    rest = "";
-    decoder = new StringDecoder("utf8");
-  }
-
-  function emit(text: string): void {
-    const lines = (rest + text).split("\n");
-    rest = lines.pop() ?? "";
-    for (const line of lines) onLine(line.endsWith("\r") ? line.slice(0, -1) : line);
-  }
 
   async function poll(): Promise<void> {
     let info;
@@ -61,7 +55,7 @@ export function tailFile(path: string, options: TailOptions): Tail {
 
     const size = Number(info.size);
     if (inode !== undefined && (info.ino !== inode || size < offset)) {
-      restart();
+      offset = 0;
       onReset?.();
     }
     inode = info.ino;
@@ -74,7 +68,8 @@ export function tailFile(path: string, options: TailOptions): Tail {
           const { bytesRead } = await file.read(buffer, 0, Math.min(CHUNK, size - offset), offset);
           if (bytesRead === 0) break;
           offset += bytesRead;
-          emit(decoder.write(buffer.subarray(0, bytesRead)));
+          // Copy: the buffer is reused for the next read.
+          onData(Buffer.from(buffer.subarray(0, bytesRead)));
         }
       } finally {
         await file.close();
@@ -86,18 +81,20 @@ export function tailFile(path: string, options: TailOptions): Tail {
     }
   }
 
+  function step(): Promise<void> {
+    return poll()
+      .catch((error: unknown) => console.error(`Reading ${path} failed:`, error))
+      .finally(schedule);
+  }
+
   function schedule(): void {
     if (stopped) return;
     timer = setTimeout(() => {
-      running = poll()
-        .catch((error: unknown) => console.error(`Reading ${path} failed:`, error))
-        .finally(schedule);
+      running = step();
     }, intervalMs);
   }
 
-  running = poll()
-    .catch((error: unknown) => console.error(`Reading ${path} failed:`, error))
-    .finally(schedule);
+  running = step();
 
   return {
     async stop() {
@@ -106,4 +103,25 @@ export function tailFile(path: string, options: TailOptions): Tail {
       await running;
     },
   };
+}
+
+/** Follow a growing UTF-8 text file line by line (see tailBytes). Partial lines wait. */
+export function tailFile(path: string, options: TailOptions): Tail {
+  const { onLine, onReset, ...events } = options;
+  let decoder = new StringDecoder("utf8");
+  let rest = "";
+
+  return tailBytes(path, {
+    ...events,
+    onData(data) {
+      const lines = (rest + decoder.write(data)).split("\n");
+      rest = lines.pop() ?? "";
+      for (const line of lines) onLine(line.endsWith("\r") ? line.slice(0, -1) : line);
+    },
+    onReset() {
+      rest = "";
+      decoder = new StringDecoder("utf8");
+      onReset?.();
+    },
+  });
 }

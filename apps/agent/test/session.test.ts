@@ -1,16 +1,25 @@
 import type { AgentMessage } from "@scout/core";
 import { describe, expect, it } from "vitest";
-import { createCardNames } from "../src/cards.js";
-import type { ParserEvent } from "../src/parser.js";
-import { createSession } from "../src/session.js";
+import { createCardNames } from "../src/arena/cards.js";
+import { createSession, type SessionEvent } from "../src/session.js";
 
 const at = "2026-12-16T20:00:00.000Z";
-const started = (matchId: string): ParserEvent => ({ type: "match_started", matchId, at });
-const ended = (matchId: string): ParserEvent => ({ type: "match_ended", matchId, at });
-const revealed = (matchId: string, grpId: number): ParserEvent => ({
+const started = (matchId: string, source: "arena" | "mtgo" = "arena"): SessionEvent => ({
+  type: "match_started",
+  source,
+  matchId,
+  at,
+});
+const ended = (matchId: string): SessionEvent => ({
+  type: "match_ended",
+  source: "arena",
+  matchId,
+  at,
+});
+const revealed = (matchId: string, card: number | string): SessionEvent => ({
   type: "card_revealed",
   matchId,
-  grpId,
+  card: typeof card === "number" ? { grpId: card } : { name: card },
   zone: "stack",
   turn: 2,
   at,
@@ -77,5 +86,51 @@ describe("createSession", () => {
     }
     await session.idle();
     expect(messages.map((m) => m.type)).toEqual(["match_started", "card_seen"]);
+  });
+
+  it("takes MTGO card names as they are and tags cards with the match's game", async () => {
+    const { session, messages } = setup({});
+    for (const event of [
+      started("g", "mtgo"),
+      revealed("g", "Kiln Fiend"),
+      revealed("g", "Kiln Fiend"),
+    ]) {
+      session.handle(event);
+    }
+    await session.idle();
+    expect(messages).toEqual([
+      { type: "match_started", source: "mtgo", gameId: "g", at },
+      {
+        type: "card_seen",
+        source: "mtgo",
+        gameId: "g",
+        cardName: "Kiln Fiend",
+        zone: "stack",
+        turn: 2,
+        at,
+      },
+    ]);
+  });
+
+  it("lets the newest match win, whatever its game", async () => {
+    const { session, messages } = setup({ "1": "Llanowar Elves" });
+    for (const event of [
+      started("a"),
+      revealed("a", 1),
+      started("g", "mtgo"),
+      revealed("a", 1),
+      ended("a"),
+      revealed("g", "Kiln Fiend"),
+    ]) {
+      session.handle(event);
+    }
+    await session.idle();
+    expect(messages.map((m) => `${m.type} ${"gameId" in m ? m.gameId : ""}`)).toEqual([
+      "match_started a",
+      "card_seen a",
+      "match_started g",
+      "card_seen g",
+    ]);
+    expect(session.snapshot().map((m) => m.type)).toEqual(["match_started", "card_seen"]);
   });
 });

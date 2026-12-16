@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @scout/web dev",
+    "agent": "pnpm --filter @scout/agent start",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

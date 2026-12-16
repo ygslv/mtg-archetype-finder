@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultLogPath } from "../src/log-path.js";
+import { defaultLogPath } from "../src/arena/log-path.js";
 
 describe("defaultLogPath", () => {
   it("knows Windows and macOS", () => {

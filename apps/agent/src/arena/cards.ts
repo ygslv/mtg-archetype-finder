@@ -5,7 +5,7 @@ const SCRYFALL_HEADERS = { "User-Agent": "MTGArchetypeScout/0.1", Accept: "appli
 const SCRYFALL_GAP_MS = 100;
 
 /** meta/arena-cards.json, written by `pnpm --filter @scout/data build:arena-cards`. */
-export const ARENA_CARDS_FILE = new URL("../../../meta/arena-cards.json", import.meta.url);
+export const ARENA_CARDS_FILE = new URL("../../../../meta/arena-cards.json", import.meta.url);
 
 type ScryfallCard = { name: string; layout?: string; card_faces?: { name: string }[] };
 

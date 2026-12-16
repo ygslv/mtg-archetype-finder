@@ -36,8 +36,7 @@ Monorepo (pnpm workspaces):
 packages/core        # types, card name normalisation, classifier (pure TS, no I/O)
 packages/data        # scripts: fetch decklists -> label archetypes -> build meta/<format>.json
 apps/web             # manual-input UI (Vite + React); runs the classifier in the browser
-apps/arena-agent     # Node CLI: tails Arena Player.log -> CardSeenEvent -> local WebSocket
-apps/mtgo-agent      # LATER: C# companion using MTGOSDK (Windows only) -> same WebSocket
+apps/agent           # Node CLI: tails Arena Player.log (and MTGO game logs) -> CardSeenEvent -> local WebSocket
 docs/                # PLAN.md, decisions (docs/adr/*.md)
 ```
 
@@ -98,7 +97,7 @@ P(c | A) = (decksWithCard + α) / (decks + 2α)   // additive smoothing, α = 0.
   become visible (ADR 0005: only revealed cards, live, never during official events; protocol in
   ADR 0006). Map `grpId` -> name via Scryfall `arena_id`.
   Test fixtures: sanitised logs from manasight-corpus (now at `frankfaustino/manasight-corpus`,
-  MIT), trimmed with `apps/arena-agent/scripts/trim-fixture.ts`. Never use or read the owner's
+  MIT), trimmed with `apps/agent/scripts/trim-fixture.ts`. Never use or read the owner's
   raw log (it contains tokens/account IDs).
 - **MTGO:** no live text log. Live data via `videre-project/MTGOSDK` (.NET). Post-game
   `Match_GameLog_*.dat` files exist (see `BigPeet/mtgo_utils`). Phase 4, not before.
@@ -125,12 +124,12 @@ pnpm --filter @scout/web build               # static PWA in apps/web/dist (depl
 ```
 
 The web app fetches `meta/<format>.json` at runtime (registered in `apps/web/src/formats.ts`);
-after rebuilding a meta, the next deploy picks it up. Arena agent:
+after rebuilding a meta, the next deploy picks it up. Agent (Arena):
 
 ```
 pnpm --filter @scout/data build:arena-cards              # meta/arena-cards.json (after sync)
-pnpm --filter @scout/arena-agent start [-- --log <path>]  # ws://127.0.0.1:47800
-pnpm --filter @scout/arena-agent start -- --replay --log <path>  # print a log's events
+pnpm agent [-- --log <path>]                 # ws://127.0.0.1:47800
+pnpm agent -- --replay --log <path>          # print a log's events
 ```
 
 Note: `pnpm fetch` is a built-in pnpm command, hence `sync`.
