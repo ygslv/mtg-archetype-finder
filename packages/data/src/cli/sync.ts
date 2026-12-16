@@ -9,7 +9,7 @@ import { FORMATS } from "../formats.js";
 import { CACHE_DIR, SOURCES_FILE } from "../paths.js";
 import { syncDecklists } from "../sources/decklists.js";
 import { syncFormatData } from "../sources/format-data.js";
-import { syncScryfall } from "../sources/scryfall.js";
+import { syncArenaCards, syncScryfall } from "../sources/scryfall.js";
 import type { Sources } from "../sources/sources-file.js";
 import { cliArgs, runCli } from "./args.js";
 
@@ -31,6 +31,9 @@ runCli(async () => {
   console.log("Card data (Scryfall oracle_cards)...");
   const scryfall = await syncScryfall();
   console.log(`  ${scryfall}`);
+
+  console.log("Arena card ids (Scryfall default_cards)...");
+  console.log(`  ${await syncArenaCards()}`);
 
   const sources: Sources = { decklists, formatData, scryfall };
   await writeFile(SOURCES_FILE, `${JSON.stringify(sources, null, 2)}\n`);

@@ -8,6 +8,7 @@
   "scripts": {
     "sync": "tsx src/cli/sync.ts",
     "build:meta": "tsx src/cli/build-meta.ts",
+    "build:arena-cards": "tsx src/cli/build-arena-cards.ts",
     "classify": "tsx src/cli/classify.ts",
     "eval": "tsx src/cli/eval.ts",
     "typecheck": "tsc -p tsconfig.json",

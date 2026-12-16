@@ -11,10 +11,9 @@ import { SCRYFALL_DIR } from "../paths.js";
 // Scryfall API guidelines: send a User-Agent and Accept header, use bulk files instead of
 // per-card requests. https://scryfall.com/docs/api
 const HEADERS = { "User-Agent": "MTGArchetypeScout/0.1", Accept: "application/json" };
-const BULK_TYPE = "oracle_cards";
 
-const RAW_FILE = join(SCRYFALL_DIR, `${BULK_TYPE}.jsonl.gz`);
 const CARDS_FILE = join(SCRYFALL_DIR, "cards.json");
+const ARENA_FILE = join(SCRYFALL_DIR, "arena-cards.json");
 
 /** The few card facts we need, keyed by canonical name. */
 export type ScryfallCard = {
@@ -38,6 +37,12 @@ type OracleCard = {
   type_line?: string;
   card_faces?: { name: string; type_line?: string }[];
 };
+
+/** A printing from `default_cards`: only the fields we read. */
+type PrintedCard = OracleCard & { arena_id?: number };
+
+/** Arena card ids (`grpId` in Player.log) to canonical card names. */
+export type ArenaCardDatabase = { updatedAt: string; cards: Record<string, string> };
 
 /** Layouts that are not real cards you can play. */
 const SKIPPED_LAYOUTS = new Set([
@@ -68,50 +73,113 @@ export function toScryfallCard(card: OracleCard): ScryfallCard | undefined {
   };
 }
 
+/** Canonical name of a printing, or undefined for tokens and other non-cards. */
+export function canonicalName(card: OracleCard): string | undefined {
+  return toScryfallCard(card)?.name;
+}
+
 /**
- * Download Scryfall's oracle_cards bulk file when it changed since the last run,
- * and keep a compact `cards.json` next to it.
+ * Download a Scryfall bulk file (gzipped JSONL) when it changed since the last run, and
+ * stream its cards through `collect`.
  *
- * @returns the bulk file's `updated_at`.
+ * @returns the bulk file's `updated_at` and whether it was downloaded.
  */
-export async function syncScryfall(): Promise<string> {
+async function syncBulk<T>(
+  type: "oracle_cards" | "default_cards",
+  current: string | undefined,
+  collect: (lines: AsyncIterable<string>) => Promise<T>,
+): Promise<{ updatedAt: string; result?: T }> {
   const listing = await fetch("https://api.scryfall.com/bulk-data", { headers: HEADERS });
   if (!listing.ok) throw new Error(`Scryfall bulk-data: HTTP ${listing.status}`);
   const bulk = ((await listing.json()) as { data: BulkItem[] }).data.find(
-    (item) => item.type === BULK_TYPE,
+    (item) => item.type === type,
   );
-  if (!bulk) throw new Error(`Scryfall bulk-data has no "${BULK_TYPE}" file`);
+  if (!bulk) throw new Error(`Scryfall bulk-data has no "${type}" file`);
+  if (current === bulk.updated_at) return { updatedAt: bulk.updated_at };
 
-  const current = existsSync(CARDS_FILE) ? await readCardDatabase() : undefined;
-  if (current?.updatedAt === bulk.updated_at) return bulk.updated_at;
-
-  if (!bulk.jsonl_download_uri) throw new Error(`Scryfall "${BULK_TYPE}" has no JSONL download`);
+  if (!bulk.jsonl_download_uri) throw new Error(`Scryfall "${type}" has no JSONL download`);
   await mkdir(SCRYFALL_DIR, { recursive: true });
+  const rawFile = join(SCRYFALL_DIR, `${type}.jsonl.gz`);
   const download = await fetch(bulk.jsonl_download_uri, { headers: HEADERS });
   if (!download.ok || !download.body) {
     throw new Error(`Scryfall download: HTTP ${download.status}`);
   }
   await pipeline(
     Readable.fromWeb(download.body as WebReadableStream<Uint8Array>),
-    createWriteStream(`${RAW_FILE}.part`),
+    createWriteStream(`${rawFile}.part`),
   );
-  await rename(`${RAW_FILE}.part`, RAW_FILE);
+  await rename(`${rawFile}.part`, rawFile);
 
-  const cards: ScryfallCard[] = [];
-  const lines = createInterface({ input: createReadStream(RAW_FILE).pipe(createGunzip()) });
-  for await (const line of lines) {
-    if (!line.trim()) continue;
-    const card = toScryfallCard(JSON.parse(line) as OracleCard);
-    if (card) cards.push(card);
+  const lines = createInterface({ input: createReadStream(rawFile).pipe(createGunzip()) });
+  return { updatedAt: bulk.updated_at, result: await collect(lines) };
+}
+
+async function readJsonFile<T>(path: string): Promise<T | undefined> {
+  return existsSync(path) ? (JSON.parse(await readFile(path, "utf8")) as T) : undefined;
+}
+
+/**
+ * Sync `oracle_cards` into a compact `cards.json` (names, mana value, land flags).
+ *
+ * @returns the bulk file's `updated_at`.
+ */
+export async function syncScryfall(): Promise<string> {
+  const current = await readJsonFile<CardDatabase>(CARDS_FILE);
+  const { updatedAt, result } = await syncBulk(
+    "oracle_cards",
+    current?.updatedAt,
+    async (lines) => {
+      const cards: ScryfallCard[] = [];
+      for await (const line of lines) {
+        if (!line.trim()) continue;
+        const card = toScryfallCard(JSON.parse(line) as OracleCard);
+        if (card) cards.push(card);
+      }
+      return cards;
+    },
+  );
+  if (result) await writeFile(CARDS_FILE, JSON.stringify({ updatedAt, cards: result }));
+  return updatedAt;
+}
+
+/**
+ * Sync `default_cards` (every printing) into `arena-cards.json`: Arena id -> canonical name,
+ * for the printings that exist on MTG Arena.
+ *
+ * @returns the bulk file's `updated_at`.
+ */
+export async function syncArenaCards(): Promise<string> {
+  const current = await readJsonFile<ArenaCardDatabase>(ARENA_FILE);
+  const { updatedAt, result } = await syncBulk(
+    "default_cards",
+    current?.updatedAt,
+    async (lines) => {
+      const cards: Record<string, string> = {};
+      for await (const line of lines) {
+        if (!line.includes('"arena_id"')) continue;
+        const card = JSON.parse(line) as PrintedCard;
+        const name = card.arena_id === undefined ? undefined : canonicalName(card);
+        if (name !== undefined && card.arena_id !== undefined) cards[String(card.arena_id)] = name;
+      }
+      return cards;
+    },
+  );
+  if (result) await writeFile(ARENA_FILE, JSON.stringify({ updatedAt, cards: result }));
+  return updatedAt;
+}
+
+export async function readArenaCards(): Promise<ArenaCardDatabase> {
+  const database = await readJsonFile<ArenaCardDatabase>(ARENA_FILE);
+  if (!database) {
+    throw new Error(`Missing ${ARENA_FILE}. Run "pnpm --filter @scout/data sync" first.`);
   }
-  const database: CardDatabase = { updatedAt: bulk.updated_at, cards };
-  await writeFile(CARDS_FILE, JSON.stringify(database));
-  return bulk.updated_at;
+  return database;
 }
 
 export async function readCardDatabase(): Promise<CardDatabase> {
-  if (!existsSync(CARDS_FILE)) {
+  const database = await readJsonFile<CardDatabase>(CARDS_FILE);
+  if (!database) {
     throw new Error(`Missing ${CARDS_FILE}. Run "pnpm --filter @scout/data sync" first.`);
   }
-  return JSON.parse(await readFile(CARDS_FILE, "utf8")) as CardDatabase;
+  return database;
 }
