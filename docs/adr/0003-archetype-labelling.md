@@ -34,6 +34,15 @@ Options:
   intend.
 - The C# unit tests (`ConditionTests.cs`) are ported to Vitest.
 
+## Results (2026-12-16)
+
+On the window 2026-11-14 .. 2026-12-13 (1460 Pauper decks), 1457 decks get a label
+(3 unlabelled, 10 conflicts solved, 20 by fallbacks), in 63 archetypes.
+
+The classifier evaluation (`pnpm --filter @scout/data eval`) fails when random-card top-3
+accuracy drops below 93% at k=2, 95% at k=4 or 96% at k=8. The baseline was 95.9%, 97.7% and
+98.9%; the margin absorbs normal changes as the data window moves.
+
 ## Consequences
 
 - No .NET toolchain on Windows or in CI. The whole pipeline is TypeScript.

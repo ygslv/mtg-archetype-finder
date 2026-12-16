@@ -46,12 +46,15 @@ Agents are optional add-ons that push events to the web app over `ws://localhost
 
 ## Data sources
 
-- **Decklists:** `Badaro/MTGODecklistCache` (GitHub) — JSON of tournaments from MTGO, Melee,
-  Manatraders, Topdeck. Use a pinned git checkout or downloaded snapshot; never commit raw dumps.
-- **Archetype labels:** `Badaro/MTGOArchetypeParser` (C#, rules engine) + `Badaro/MTGOFormatData`
-  (per-format rules). Investigate the rule format first; options are (a) run the parser as a
-  build step, or (b) port the matcher to TS. Record the decision in `docs/adr/`.
-- **Card data:** Scryfall bulk data (`default_cards`) for canonical names, colors, and `arena_id`
+- **Decklists:** `Jiliac/MTGODecklistCache` (GitHub), the maintained fork of the archived
+  `Badaro/MTGODecklistCache` (ADR 0002). v1 uses MTGO Pauper Challenges + Leagues only. Pinned,
+  sparse git snapshot in `.cache/`; the repo has no license, so never commit raw lists — only
+  aggregates in `meta/`.
+- **Archetype labels:** `Badaro/MTGOFormatData` rules (MIT), matched by our TS port of
+  `Badaro/MTGOArchetypeParser` in `packages/data/src/archetypes/` (ADR 0003). Keep the port
+  faithful to the C# behaviour; color-split names ("Boros Kuldotha") are intended.
+- **Card data:** Scryfall bulk data: `oracle_cards` (JSONL, gzipped) for canonical names, mana
+  value and land flags; `default_cards` later for `arena_id`
   (needed to map Arena grpIds to names). Respect Scryfall's API guidelines (bulk files, not
   per-card spam; set a User-Agent).
 - Do NOT scrape sites whose terms forbid it (MTGGoldfish, etc.). Ask the owner before adding any new source.
@@ -108,15 +111,17 @@ P(c | A) = (decksWithCard + α) / (decks + 2α)   // Laplace, α ≈ 1
 
 ## Commands
 
-(fill in as they are created)
-
 ```
 pnpm install
-pnpm -r test
-pnpm --filter data build:meta -- --format pauper
-pnpm --filter web dev
-pnpm --filter arena-agent start -- --log <path>
+pnpm test                                    # all packages (also: lint, typecheck, format:check)
+pnpm --filter @scout/data sync -- --format pauper        # download sources into .cache/
+pnpm --filter @scout/data build:meta -- --format pauper  # write meta/pauper.json (committed)
+pnpm --filter @scout/data classify -- "Kiln Fiend" "Lightning Bolt"
+pnpm --filter @scout/data eval -- --format pauper        # writes docs/eval/pauper.md, has thresholds
 ```
+
+Later phases: `pnpm --filter @scout/web dev`, `pnpm --filter arena-agent start -- --log <path>`.
+Note: `pnpm fetch` is a built-in pnpm command, hence `sync`.
 
 ## Working with the owner
 

@@ -12,13 +12,20 @@ estimate, and lists the **cards to expect next**.
 
 ## How it works
 
-1. Recent tournament decklists ([MTGODecklistCache](https://github.com/Badaro/MTGODecklistCache))
-   are labelled by archetype and summarised into `meta/<format>.json`: meta share and, per card,
-   how often it appears in each archetype.
+1. Recent MTGO tournament decklists are labelled by archetype and summarised into
+   `meta/<format>.json`: meta share and, per card, how often it appears in each archetype.
 2. A naive Bayes classifier combines the meta share with the cards seen so far:
    `score(A) = log P(A) + Σ log P(card | A)`, then turns the scores into percentages.
 3. Input adapters (manual UI, Arena agent, MTGO agent) all emit the same `CardSeenEvent`
    ([JSON Schema](packages/core/schema/card-seen-event.schema.json)).
+
+Try it from the command line:
+
+```sh
+pnpm --filter @scout/data classify -- "Lightning Bolt" "Fireblast"
+```
+
+Accuracy on held-out decklists: [docs/eval/pauper.md](docs/eval/pauper.md).
 
 ## Repository layout
 
@@ -42,6 +49,17 @@ pnpm format
 ```
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+
+## Credits
+
+- Decklists: [MTGODecklistCache](https://github.com/Badaro/MTGODecklistCache) by Badaro, kept
+  up to date by [Jiliac](https://github.com/Jiliac/MTGODecklistCache). Raw lists are not
+  redistributed here; `meta/` holds aggregate statistics only.
+- Archetype rules: [MTGOFormatData](https://github.com/Badaro/MTGOFormatData) (MIT) by Badaro,
+  Jiliac and contributors.
+- Archetype matching: ported from [MTGOArchetypeParser](https://github.com/Badaro/MTGOArchetypeParser)
+  (MIT) by Badaro.
+- Card data: [Scryfall](https://scryfall.com) bulk data.
 
 ## License
 

@@ -14,6 +14,7 @@ Done when: `pnpm -r test` is green locally and in CI.
 ## Phase 1 — Data + classifier for Pauper (the heart)
 
 1. `packages/data`: fetch a snapshot of MTGODecklistCache, keep Pauper lists from the last 30 days.
+   (Badaro's repo is archived; we use Jiliac's maintained fork, see ADR 0002.)
 2. Investigate MTGOArchetypeParser / MTGOFormatData; decide how to label archetypes (ADR).
    Fallback for a first run: label by the parser's output or a hand-made mapping of top archetypes.
 3. Build `meta/pauper.json` (archetypes, meta share, card presence, avg copies).
