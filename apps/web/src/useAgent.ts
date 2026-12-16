@@ -37,7 +37,7 @@ export function useAgent(onMessage: (message: AgentMessage) => void, url = agent
         }
         if (!isAgentMessage(message)) return;
         if (message.type === "hello") setStatus({ connected: true, sources: message.sources });
-        else handle(message);
+        handle(message);
       };
       socket.onclose = () => {
         setStatus({ connected: false });

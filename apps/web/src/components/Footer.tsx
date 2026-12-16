@@ -14,8 +14,8 @@ export function Footer({ meta, formatLabel, agentConnected = false }: Props) {
     <footer className="footer">
       {agentConnected && (
         <p className="footer__warning">
-          Live tracking is for casual play. Don&rsquo;t use it during official Arena events (Arena
-          Opens, Qualifiers, Championships).
+          Live tracking is fine for casual play, leagues and Challenges. Don&rsquo;t use it in
+          official Arena events or MTGO Showcase Challenges, Qualifiers and the MOCS.
         </p>
       )}
       <p>

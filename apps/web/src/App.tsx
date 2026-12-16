@@ -1,4 +1,10 @@
-import { createCardIndex, createClassifier, type AgentMessage, type FormatMeta } from "@scout/core";
+import {
+  createCardIndex,
+  createClassifier,
+  type AgentMessage,
+  type AgentSource,
+  type FormatMeta,
+} from "@scout/core";
 import { useCallback, useMemo, useState } from "react";
 import { CardInput } from "./components/CardInput";
 import { Expect } from "./components/Expect";
@@ -7,11 +13,20 @@ import { Results } from "./components/Results";
 import { SeenCards } from "./components/SeenCards";
 import { DEFAULT_FORMAT, findFormat, FORMATS } from "./formats";
 import { createSearchIndex } from "./search";
-import { useAgent } from "./useAgent";
+import { useAgent, type AgentStatus } from "./useAgent";
 import { useGame } from "./useGame";
 import { useMeta } from "./useMeta";
 
 const FORMAT_KEY = "scout:format";
+
+const GAMES: Record<AgentSource, string> = { arena: "Arena", mtgo: "MTGO" };
+
+/** "Live: MTGO match" during a match, "Live: watching Arena and MTGO" while waiting. */
+function liveStatus(agent: AgentStatus & { connected: true }, match: AgentSource | undefined) {
+  if (match) return `Live: ${GAMES[match]} match.`;
+  const games = agent.sources.map((source) => GAMES[source]);
+  return games.length > 0 ? `Live: watching ${games.join(" and ")}.` : "Live: agent connected.";
+}
 
 function Scout({
   meta,
@@ -31,11 +46,21 @@ function Scout({
   const hasEvidence = result.seen.length > result.unknownCards.length;
 
   const { startMatch, add } = game;
+  // The game the live match comes from, while there is one.
+  const [match, setMatch] = useState<{ gameId: string; source: AgentSource }>();
   const agent = useAgent(
     useCallback(
       (message: AgentMessage) => {
-        if (message.type === "match_started") startMatch(message.gameId);
-        else if (message.type === "card_seen") add(message.cardName);
+        // A new connection: the agent sends the match in progress (if any) right after hello.
+        if (message.type === "hello") setMatch(undefined);
+        else if (message.type === "match_started") {
+          startMatch(message.gameId);
+          if (message.source !== "manual") {
+            setMatch({ gameId: message.gameId, source: message.source });
+          }
+        } else if (message.type === "match_ended") {
+          setMatch((current) => (current?.gameId === message.gameId ? undefined : current));
+        } else if (message.type === "card_seen") add(message.cardName);
       },
       [startMatch, add],
     ),
@@ -46,7 +71,8 @@ function Scout({
       <main className="content">
         {agent.connected && (
           <p className="agent" role="status">
-            Arena connected. Your opponent&rsquo;s cards are added as they show up.
+            {liveStatus(agent, match?.source)} Your opponent&rsquo;s cards are added as they show
+            up.
           </p>
         )}
         <Results result={result} colorsOf={(name) => colors.get(name)} isPrior={!hasEvidence} />

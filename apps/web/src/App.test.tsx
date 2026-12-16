@@ -96,10 +96,15 @@ describe("App", () => {
     );
   });
 
-  describe("with the Arena agent", () => {
+  describe("with the agent", () => {
     const at = "2026-12-16T20:00:00.000Z";
     const hello = { type: "hello", agent: "scout-agent", version: "0.1.0", sources: ["arena"] };
-    const started = (gameId: string) => ({ type: "match_started", source: "arena", gameId, at });
+    const started = (gameId: string, source = "arena") => ({
+      type: "match_started",
+      source,
+      gameId,
+      at,
+    });
     const seen = (gameId: string, cardName: string) => ({
       type: "card_seen",
       source: "arena",
@@ -113,13 +118,16 @@ describe("App", () => {
       render(<App />);
       await findCardInput();
       expect(FakeWebSocket.last.url).toBe("ws://127.0.0.1:47800");
-      expect(screen.queryByText(/Arena connected/)).not.toBeInTheDocument();
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
       send(hello);
-      expect(screen.getByRole("status")).toHaveTextContent("Arena connected");
-      expect(screen.getByText(/during official Arena events/)).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Live: watching Arena.");
+      expect(screen.getByText(/fine for casual play, leagues and Challenges/)).toHaveTextContent(
+        "Don’t use it in official Arena events or MTGO Showcase Challenges, Qualifiers and the MOCS.",
+      );
 
       send(started("m1"));
+      expect(screen.getByRole("status")).toHaveTextContent("Live: Arena match.");
       send(seen("m1", "Counterspell"));
       send(seen("m1", "Spellstutter Sprite"));
       expect(ranking().getAllByRole("listitem")[0]).toHaveTextContent("Dimir Faeries");
@@ -150,6 +158,43 @@ describe("App", () => {
       expect(screen.getByRole("button", { name: "Remove Lightning Bolt" })).toBeInTheDocument();
     });
 
+    it("says which game the live match comes from", async () => {
+      render(<App />);
+      await findCardInput();
+      send({ ...hello, sources: ["arena", "mtgo"] });
+      expect(screen.getByRole("status")).toHaveTextContent("Live: watching Arena and MTGO.");
+
+      send(started("g1", "mtgo"));
+      send({ ...seen("g1", "Counterspell"), source: "mtgo" });
+      expect(screen.getByRole("status")).toHaveTextContent("Live: MTGO match.");
+      expect(screen.getByRole("button", { name: "Remove Counterspell" })).toBeInTheDocument();
+
+      // The end of another match changes nothing; the end of this one goes back to waiting.
+      send({ ...started("other"), type: "match_ended" });
+      expect(screen.getByRole("status")).toHaveTextContent("Live: MTGO match.");
+      send({ ...started("g1", "mtgo"), type: "match_ended" });
+      expect(screen.getByRole("status")).toHaveTextContent("Live: watching Arena and MTGO.");
+      expect(screen.getByRole("button", { name: "Remove Counterspell" })).toBeInTheDocument();
+    });
+
+    it("forgets a match that ended while the agent was away", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        render(<App />);
+        await findCardInput();
+        send(hello);
+        send(started("m1"));
+        act(() => FakeWebSocket.last.drop());
+        act(() => {
+          vi.advanceTimersByTime(5000);
+        });
+        send(hello); // the agent greets with no match in progress
+        expect(screen.getByRole("status")).toHaveTextContent("Live: watching Arena.");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("ignores anything that is not an agent message", async () => {
       render(<App />);
       await findCardInput();
@@ -165,7 +210,7 @@ describe("App", () => {
         await findCardInput();
         send(hello);
         act(() => FakeWebSocket.last.drop());
-        expect(screen.queryByText(/Arena connected/)).not.toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
         expect(FakeWebSocket.instances).toHaveLength(1);
         act(() => {
           vi.advanceTimersByTime(5000);
