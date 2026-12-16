@@ -114,10 +114,10 @@ P(c | A) = (decksWithCard + α) / (decks + 2α)   // additive smoothing, α = 0.
 ```
 pnpm install
 pnpm test                                    # all packages (also: lint, typecheck, format:check)
-pnpm --filter @scout/data sync -- --format pauper        # download sources into .cache/
+pnpm --filter @scout/data sync                           # download sources (all formats) into .cache/
 pnpm --filter @scout/data build:meta -- --format pauper  # write meta/pauper.json (committed)
 pnpm --filter @scout/data classify -- "Kiln Fiend" "Lightning Bolt"
-pnpm --filter @scout/data eval -- --format pauper        # writes docs/eval/pauper.md, has thresholds
+pnpm --filter @scout/data eval -- --format standard      # writes docs/eval/<format>.md; thresholds in formats.ts
 pnpm dev                                     # web app (Vite) on http://localhost:5173
 pnpm --filter @scout/web build               # static PWA in apps/web/dist (deployed by pages.yml)
 ```

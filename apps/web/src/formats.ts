@@ -1,4 +1,5 @@
 import pauperMetaUrl from "../../../meta/pauper.json?url";
+import standardMetaUrl from "../../../meta/standard.json?url";
 
 export type WebFormat = {
   id: string;
@@ -10,6 +11,7 @@ export type WebFormat = {
 /** Formats with a built meta. Adding a format = one entry here. */
 export const FORMATS: readonly WebFormat[] = [
   { id: "pauper", label: "Pauper", metaUrl: pauperMetaUrl },
+  { id: "standard", label: "Standard", metaUrl: standardMetaUrl },
 ];
 
 export const DEFAULT_FORMAT = "pauper";

@@ -44,6 +44,15 @@ accuracy drops below 93% at k=2, 95% at k=4 or 96% at k=8. The baseline was 95.9
 98.9% (α = 1; 96.2%, 98.5% and 99.3% after ADR 0004); the margin absorbs normal changes as
 the data window moves.
 
+### Standard (added 2026-12-16)
+
+Same window, 1616 Standard decks: 1598 labelled (18 unlabelled, 4 conflicts), 66 archetypes.
+550 decks (34%) are labelled by fallbacks, against 1% in Pauper: the upstream Standard rules
+cover fewer named archetypes, so many lists get generic names such as "Dimir Control". The C#
+parser does the same. Some rule files have trailing commas, which Newtonsoft.Json accepts, so
+the loader strips them (`stripTrailingCommas`). Thresholds: 94% / 95% / 95% top-3 at k=2/4/8
+(measured 96.8%, 97.3%, 97.7%). Thresholds now live per format in `packages/data/src/formats.ts`.
+
 ## Consequences
 
 - No .NET toolchain on Windows or in CI. The whole pipeline is TypeScript.

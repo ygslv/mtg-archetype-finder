@@ -154,8 +154,19 @@ function addColors(json: unknown, lands: Map<string, Color>, nonLands: Map<strin
 // ---------------------------------------------------------------------------------------------
 // Loading from an MTGOFormatData checkout.
 
+/**
+ * Remove commas before `}` or `]` outside strings. Some rule files have them, and the C# parser
+ * (Newtonsoft.Json) accepts them, so we must too.
+ */
+export function stripTrailingCommas(text: string): string {
+  return text.replace(
+    /("(?:[^"\\]|\\.)*")|,(\s*[}\]])/g,
+    (_match, str: string | undefined, end: string) => str ?? end,
+  );
+}
+
 async function readJson(path: string): Promise<unknown> {
-  return JSON.parse(await readFile(path, "utf8")) as unknown;
+  return JSON.parse(stripTrailingCommas(await readFile(path, "utf8"))) as unknown;
 }
 
 /** `*.json` files of a folder, sorted so results never depend on the file system. */

@@ -1,9 +1,11 @@
 // Download (or update) every raw source into .cache/ and record what was fetched.
 //
-//   pnpm --filter @scout/data sync -- --format pauper [--decklists-ref <sha>] [--format-data-ref <sha>]
+//   pnpm --filter @scout/data sync [--decklists-ref <sha>] [--format-data-ref <sha>]
+//
+// Decklists are fetched for every format in src/formats.ts.
 
 import { mkdir, writeFile } from "node:fs/promises";
-import { getFormat } from "../formats.js";
+import { FORMATS } from "../formats.js";
 import { CACHE_DIR, SOURCES_FILE } from "../paths.js";
 import { syncDecklists } from "../sources/decklists.js";
 import { syncFormatData } from "../sources/format-data.js";
@@ -13,15 +15,13 @@ import { cliArgs, runCli } from "./args.js";
 
 runCli(async () => {
   const { values } = cliArgs({
-    format: { type: "string", default: "pauper" },
     "decklists-ref": { type: "string" },
     "format-data-ref": { type: "string" },
   });
-  const format = getFormat(values.format);
   await mkdir(CACHE_DIR, { recursive: true });
 
-  console.log(`Decklists (${format.id})...`);
-  const decklists = await syncDecklists(format, values["decklists-ref"]);
+  console.log(`Decklists (${Object.keys(FORMATS).join(", ")})...`);
+  const decklists = await syncDecklists(values["decklists-ref"]);
   console.log(`  ${decklists}`);
 
   console.log("Archetype rules (MTGOFormatData)...");

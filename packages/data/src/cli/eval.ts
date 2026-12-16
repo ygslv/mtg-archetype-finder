@@ -2,6 +2,8 @@
 //
 //   pnpm --filter @scout/data eval -- --format pauper [--days 30] [--to YYYY-MM-DD]
 //        [--seed 1] [--samples 5] [--test-share 0.2] [--max-k 8] [--min-top3 4=0.85,8=0.95]
+//
+// Without --min-top3, the thresholds of the format in src/formats.ts apply.
 //        [--alpha 0.1]   (try other smoothing values without changing the default)
 //
 // --min-top3 makes the run fail when random-mode top-3 accuracy at k drops below the value:
@@ -112,7 +114,11 @@ runCli(async () => {
   console.log(report);
   console.log(`Wrote ${relative(REPO_ROOT, file)}`);
 
-  const failures = [...parseThresholds(values["min-top3"])].flatMap(([k, min]) => {
+  const thresholds =
+    values["min-top3"] === undefined
+      ? new Map(Object.entries(format.minTop3).map(([k, min]) => [Number(k), min]))
+      : parseThresholds(values["min-top3"]);
+  const failures = [...thresholds].flatMap(([k, min]) => {
     const row = random.find((r) => r.k === k);
     if (!row) return [`k=${k}: no data`];
     return row.top3 < min ? [`k=${k}: top-3 ${pct(row.top3)} < ${pct(min)}`] : [];

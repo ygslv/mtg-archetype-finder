@@ -9,7 +9,7 @@
     "sync": "tsx src/cli/sync.ts",
     "build:meta": "tsx src/cli/build-meta.ts",
     "classify": "tsx src/cli/classify.ts",
-    "eval": "tsx src/cli/eval.ts --min-top3 2=0.93,4=0.95,8=0.96",
+    "eval": "tsx src/cli/eval.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

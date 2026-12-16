@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { FormatConfig } from "../formats.js";
+import { FORMATS, type FormatConfig } from "../formats.js";
 import { DECKLISTS_DIR } from "../paths.js";
 import { syncSnapshot } from "./git.js";
 
@@ -11,12 +11,15 @@ export const DECKLISTS_DEFAULT_REF = "master";
 /** MTGO results since 2024-06-20 live here (the site publishes less data since then). */
 const MTGO_FOLDER = join("Tournaments", "mtgo.com_limited_data");
 
-export function syncDecklists(format: FormatConfig, ref = DECKLISTS_DEFAULT_REF): Promise<string> {
+/** One snapshot holds the tournament files of every registered format. */
+export function syncDecklists(ref = DECKLISTS_DEFAULT_REF): Promise<string> {
   return syncSnapshot({
     url: DECKLISTS_REPO,
     dir: DECKLISTS_DIR,
     ref,
-    sparse: [`/Tournaments/mtgo.com_limited_data/*/*/*/${format.filePrefix}*.json`],
+    sparse: Object.values(FORMATS).map(
+      (format) => `/Tournaments/mtgo.com_limited_data/*/*/*/${format.filePrefix}*.json`,
+    ),
   });
 }
 
