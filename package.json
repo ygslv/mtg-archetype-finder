@@ -9,6 +9,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "dev": "pnpm --filter @scout/web dev",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
