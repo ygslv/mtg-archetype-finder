@@ -16,20 +16,27 @@
   ],
   "$defs": {
     "hello": {
-      "description": "First message on every connection.",
+      "description": "First message on every connection: which games the agent watches.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "agent", "version"],
+      "required": ["type", "agent", "version", "sources"],
       "properties": {
         "type": {
           "const": "hello"
         },
         "agent": {
-          "enum": ["arena", "mtgo"]
+          "const": "scout-agent"
         },
         "version": {
           "type": "string",
           "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["arena", "mtgo"]
+          }
         }
       }
     },

@@ -1,8 +1,8 @@
-import type { AgentMessage, AgentName, CardSeenEvent, MatchEvent } from "@scout/core";
+import type { AgentMessage, AgentSource, CardSeenEvent, MatchEvent } from "@scout/core";
 import type { CardNames } from "./arena/cards.js";
 
 /** The game a match comes from. */
-export type GameSource = AgentName;
+export type GameSource = AgentSource;
 
 /** What a source (Arena, MTGO) tells the session. */
 export type SessionEvent =

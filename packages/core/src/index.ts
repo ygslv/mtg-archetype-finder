@@ -1,5 +1,5 @@
 export {
-  AGENT_NAMES,
+  AGENT_SOURCES,
   CARD_EVENT_SOURCES,
   isAgentMessage,
   isCardSeenEvent,
@@ -8,7 +8,7 @@ export {
 } from "./events.js";
 export type {
   AgentMessage,
-  AgentName,
+  AgentSource,
   CardEventSource,
   CardSeenEvent,
   HelloMessage,

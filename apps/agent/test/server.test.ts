@@ -24,7 +24,12 @@ afterEach(async () => {
   server = undefined;
 });
 
-const hello: AgentMessage = { type: "hello", agent: "arena", version: "0.1.0" };
+const hello: AgentMessage = {
+  type: "hello",
+  agent: "scout-agent",
+  version: "0.1.0",
+  sources: ["arena"],
+};
 const started: AgentMessage = {
   type: "match_started",
   source: "arena",

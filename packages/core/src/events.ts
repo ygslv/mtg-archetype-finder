@@ -65,12 +65,18 @@ export function isCardSeenEvent(value: unknown): value is CardSeenEvent {
   );
 }
 
-export const AGENT_NAMES = ["arena", "mtgo"] as const;
+/** The games an agent can watch. */
+export const AGENT_SOURCES = ["arena", "mtgo"] as const;
 
-export type AgentName = (typeof AGENT_NAMES)[number];
+export type AgentSource = (typeof AGENT_SOURCES)[number];
 
-/** First message on every connection. */
-export type HelloMessage = { type: "hello"; agent: AgentName; version: string };
+/** First message on every connection: which games the agent watches. */
+export type HelloMessage = {
+  type: "hello";
+  agent: "scout-agent";
+  version: string;
+  sources: AgentSource[];
+};
 
 /**
  * A match started or ended. `gameId` identifies the whole match (all games of a Bo3), so cards
@@ -93,10 +99,13 @@ function hasOnlyKeys(value: unknown, keys: readonly string[]): value is Record<s
 
 export function isHelloMessage(value: unknown): value is HelloMessage {
   return (
-    hasOnlyKeys(value, ["type", "agent", "version"]) &&
+    hasOnlyKeys(value, ["type", "agent", "version", "sources"]) &&
     value["type"] === "hello" &&
-    (AGENT_NAMES as readonly unknown[]).includes(value["agent"]) &&
-    isNonEmptyString(value["version"])
+    value["agent"] === "scout-agent" &&
+    isNonEmptyString(value["version"]) &&
+    Array.isArray(value["sources"]) &&
+    value["sources"].every((source) => (AGENT_SOURCES as readonly unknown[]).includes(source)) &&
+    new Set(value["sources"]).size === value["sources"].length
   );
 }
 

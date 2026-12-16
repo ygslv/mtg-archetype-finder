@@ -67,7 +67,12 @@ const server = values.replay
       port: Number(values.port),
       origins: values.origin,
       greeting: () => [
-        { type: "hello", agent: "arena", version: packageJson.version },
+        {
+          type: "hello",
+          agent: "scout-agent",
+          version: packageJson.version,
+          sources: ["arena"],
+        },
         ...session.snapshot(),
       ],
     });

@@ -98,7 +98,7 @@ describe("App", () => {
 
   describe("with the Arena agent", () => {
     const at = "2026-12-16T20:00:00.000Z";
-    const hello = { type: "hello", agent: "arena", version: "0.1.0" };
+    const hello = { type: "hello", agent: "scout-agent", version: "0.1.0", sources: ["arena"] };
     const started = (gameId: string) => ({ type: "match_started", source: "arena", gameId, at });
     const seen = (gameId: string, cardName: string) => ({
       type: "card_seen",

@@ -1,11 +1,12 @@
-import { isAgentMessage, type AgentMessage } from "@scout/core";
+import { isAgentMessage, type AgentMessage, type AgentSource } from "@scout/core";
 import { useEffect, useEffectEvent, useState } from "react";
 
 /** The agent's port (apps/agent). `?agent=<port>` in the URL overrides it. */
 export const DEFAULT_AGENT_PORT = 47800;
 const RETRY_MS = 5000;
 
-export type AgentStatus = { connected: false } | { connected: true; agent: string };
+/** Connected agents say which games they watch. */
+export type AgentStatus = { connected: false } | { connected: true; sources: AgentSource[] };
 
 export function agentUrl(search: string = location.search): string {
   const port = Number(new URLSearchParams(search).get("agent") ?? DEFAULT_AGENT_PORT);
@@ -13,7 +14,7 @@ export function agentUrl(search: string = location.search): string {
 }
 
 /**
- * Listen to a local agent (Arena log reader) if one is running. Quietly retries while it is
+ * Listen to a local agent (Arena and MTGO log reader) if one is running. Quietly retries while it is
  * not: the app works the same without it.
  */
 export function useAgent(onMessage: (message: AgentMessage) => void, url = agentUrl()) {
@@ -35,7 +36,7 @@ export function useAgent(onMessage: (message: AgentMessage) => void, url = agent
           return;
         }
         if (!isAgentMessage(message)) return;
-        if (message.type === "hello") setStatus({ connected: true, agent: message.agent });
+        if (message.type === "hello") setStatus({ connected: true, sources: message.sources });
         else handle(message);
       };
       socket.onclose = () => {

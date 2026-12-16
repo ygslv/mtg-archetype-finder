@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import agentSchema from "../schema/agent-message.schema.json" with { type: "json" };
 import schema from "../schema/card-seen-event.schema.json" with { type: "json" };
 import {
+  AGENT_SOURCES,
   CARD_EVENT_SOURCES,
   isAgentMessage,
   isCardSeenEvent,
@@ -91,7 +92,12 @@ const validateAgentMessage = (() => {
 })();
 
 describe("AgentMessage", () => {
-  const hello: HelloMessage = { type: "hello", agent: "arena", version: "0.1.0" };
+  const hello: HelloMessage = {
+    type: "hello",
+    agent: "scout-agent",
+    version: "0.1.0",
+    sources: ["arena", "mtgo"],
+  };
   const started: MatchEvent = {
     type: "match_started",
     source: "arena",
@@ -101,12 +107,17 @@ describe("AgentMessage", () => {
 
   it.each([
     ["hello", hello],
+    ["hello watching nothing yet", { ...hello, sources: [] }],
     ["match_started", started],
     ["match_ended", { ...started, type: "match_ended" }],
     ["card_seen", full],
   ])("accepts %s", (_name, message) => {
     expect(validateAgentMessage(message), JSON.stringify(validateAgentMessage.errors)).toBe(true);
     expect(isAgentMessage(message)).toBe(true);
+  });
+
+  it("lists the same agent sources in the schema and in TS", () => {
+    expect(agentSchema.$defs.hello.properties.sources.items.enum).toEqual([...AGENT_SOURCES]);
   });
 
   it("tells the message kinds apart", () => {
@@ -117,6 +128,9 @@ describe("AgentMessage", () => {
   it.each(
     Object.entries({
       "unknown agent": { ...hello, agent: "paper" },
+      "old hello without sources": { type: "hello", agent: "arena", version: "0.1.0" },
+      "unknown source": { ...hello, sources: ["paper"] },
+      "repeated source": { ...hello, sources: ["mtgo", "mtgo"] },
       "empty version": { ...hello, version: "" },
       "extra hello field": { ...hello, user: "me" },
       "unknown match type": { ...started, type: "match_paused" },
