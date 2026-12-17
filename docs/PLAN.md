@@ -49,11 +49,20 @@ Done when: playing an Arena match updates the web app live.
 Status: built and tested on corpus logs and a simulated live match (ADRs 0005, 0006). A Standard
 meta was added for Arena. Waiting for one real Arena match by the owner.
 
-## Phase 4 — MTGO agent
+## Phase 4 — MTGO live tracking (file-based)
 
-- C# console app on MTGOSDK; subscribe to game events, emit `card_seen` to the same WebSocket.
-- Optional: post-game import of `Match_GameLog_*.dat`.
-- Read MTGO/Daybreak ToS first; document it in an ADR.
+- Read the MTGO EULA first (ADR 0007): read MTGO's own files only, never its memory, so no
+  MTGOSDK and no C#.
+- One agent for every game: `apps/arena-agent` becomes `apps/agent`; `hello` lists its sources.
+- Follow the newest `Match_GameLog_*.dat` (one per match, appended during it) and emit the
+  opponent's cards; `mtgo.log` gives the local player and the end of the match.
+- The web app says which game the live match comes from.
+
+Done when: playing an MTGO Pauper league match updates the web app live.
+
+Status: built and tested on synthetic game logs, a replay of the owner's last match and a
+simulated live match (ADR 0007). Waiting for one real MTGO match by the owner, to confirm that
+cards arrive during the game and not only at its end.
 
 ## Phase 5 — Polish / later
 

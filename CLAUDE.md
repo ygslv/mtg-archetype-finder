@@ -36,7 +36,7 @@ Monorepo (pnpm workspaces):
 packages/core        # types, card name normalisation, classifier (pure TS, no I/O)
 packages/data        # scripts: fetch decklists -> label archetypes -> build meta/<format>.json
 apps/web             # manual-input UI (Vite + React); runs the classifier in the browser
-apps/agent           # Node CLI: tails Arena Player.log (and MTGO game logs) -> CardSeenEvent -> local WebSocket
+apps/agent           # Node CLI: tails Arena Player.log and MTGO game logs -> CardSeenEvent -> local WebSocket
 docs/                # PLAN.md, decisions (docs/adr/*.md)
 ```
 
@@ -99,8 +99,16 @@ P(c | A) = (decksWithCard + α) / (decks + 2α)   // additive smoothing, α = 0.
   Test fixtures: sanitised logs from manasight-corpus (now at `frankfaustino/manasight-corpus`,
   MIT), trimmed with `apps/agent/scripts/trim-fixture.ts`. Never use or read the owner's
   raw log (it contains tokens/account IDs).
-- **MTGO:** no live text log. Live data via `videre-project/MTGOSDK` (.NET). Post-game
-  `Match_GameLog_*.dat` files exist (see `BigPeet/mtgo_utils`). Phase 4, not before.
+- **MTGO:** read only the files MTGO writes, never its memory (ADR 0007: no MTGOSDK, no C#,
+  no injection). `Match_GameLog_<matchGuid>.dat` (one per match, appended during it) under
+  `%LOCALAPPDATA%\Apps\2.0\Data\<x>\<y>\mtgo..tion_<hash>\Data\AppFiles\<hash>\`: .NET
+  BinaryWriter records (Int64 ticks, a 0 byte, a 7-bit-length string); sentences start with
+  `@P`, cards are `@[Name@:catalogId,objectId:@]`. The newest game log by modified time is the
+  match in progress. `mtgo.log` (`...\mtgo..tion_<hash>\Logs\`) gives the local player and the
+  match states (of every match: only our GUID counts). Attribute a card to the opponent only
+  when the sentence makes it surely theirs. Never print or commit MTGO user names; the owner's
+  MTGO files may be read locally to learn the format, never committed. Fixtures are synthetic
+  (Alice is me, Bob the opponent). `BigPeet/mtgo_utils` is GPL-3.0: copy nothing from it.
 
 ## Conventions
 
@@ -124,12 +132,13 @@ pnpm --filter @scout/web build               # static PWA in apps/web/dist (depl
 ```
 
 The web app fetches `meta/<format>.json` at runtime (registered in `apps/web/src/formats.ts`);
-after rebuilding a meta, the next deploy picks it up. Agent (Arena):
+after rebuilding a meta, the next deploy picks it up. Agent (Arena and MTGO):
 
 ```
 pnpm --filter @scout/data build:arena-cards              # meta/arena-cards.json (after sync)
-pnpm agent [-- --log <path>]                 # ws://127.0.0.1:47800
-pnpm agent -- --replay --log <path>          # print a log's events
+pnpm agent                                   # watches every game found; ws://127.0.0.1:47800
+pnpm agent -- --arena-only [--log <path>]    # or --mtgo-only [--mtgo-dir <dir>] [--user <name>]
+pnpm agent -- --replay <Player.log | Match_GameLog_<guid>.dat>   # print a log's events
 ```
 
 Note: `pnpm fetch` is a built-in pnpm command, hence `sync`.
