@@ -235,7 +235,8 @@ export function startMtgoSource(options: MtgoSourceOptions): MtgoSource {
   }
 
   async function poll(): Promise<void> {
-    if (now() >= rescanAt) {
+    // Until MTGO's folders are found (not installed yet), look for them on every poll.
+    if (now() >= rescanAt || folders.appFiles.length === 0) {
       folders = await findMtgoFolders(root);
       rescanAt = now() + rescanMs;
       await followLog(folders.mtgoLog);

@@ -1,4 +1,5 @@
 import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startMtgoSource, type MtgoNotice, type MtgoSource } from "../../src/mtgo/mtgo-source.js";
 import type { SessionEvent } from "../../src/session.js";
@@ -19,15 +20,15 @@ afterEach(async () => {
   await rm(mtgo.root, { recursive: true, force: true });
 });
 
-function start(user?: string) {
+function start(user?: string, rescanMs = 0, root = mtgo.root) {
   const events: SessionEvent[] = [];
   const notices: MtgoNotice[] = [];
   let caughtUp = false;
   source = startMtgoSource({
-    root: mtgo.root,
+    root,
     ...(user ? { user } : {}),
     intervalMs: 10,
-    rescanMs: 0,
+    rescanMs,
     onEvent: (event) => events.push(event),
     onNotice: (notice) => notices.push(notice),
     onCaughtUp: () => (caughtUp = true),
@@ -118,6 +119,19 @@ describe("startMtgoSource", () => {
       expect(summary()).toEqual([`match_started ${A}`, "Island battlefield 2"]),
     );
     expect(notices).toEqual([]);
+  });
+
+  it("finds MTGO's folders right away when they appear after the agent started", async () => {
+    const root = join(mtgo.root, "installed-later");
+    const { summary, caughtUp } = start(undefined, 60_000, root);
+    await vi.waitFor(() => expect(caughtUp()).toBe(true));
+
+    const later = await fakeMtgo(root);
+    await later.writeMtgoLog([loginLine("Alice")]);
+    await later.writeGameLog(A, gameStart);
+    await vi.waitFor(() =>
+      expect(summary()).toEqual([`match_started ${A}`, "Island battlefield 2"]),
+    );
   });
 
   it("says so when it cannot tell who the user is", async () => {

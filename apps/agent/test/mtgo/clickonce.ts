@@ -17,8 +17,9 @@ export type FakeMtgo = {
   age: (path: string, minutes: number) => Promise<void>;
 };
 
-export async function fakeMtgo(): Promise<FakeMtgo> {
-  const root = await mkdtemp(join(tmpdir(), "scout-mtgo-"));
+/** A fake MTGO install in a new temp folder, or in `root`. */
+export async function fakeMtgo(root?: string): Promise<FakeMtgo> {
+  root ??= await mkdtemp(join(tmpdir(), "scout-mtgo-"));
   const version = "mtgo..tion_1a2b3c4d5e6f7a8b_0003.0004_9c8d7e6f5a4b3c2d";
   const appFiles = join(
     root,
